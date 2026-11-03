@@ -1,0 +1,16 @@
+# Données et évaluation
+datasets
+sentencepiece
+sacrebleu
+pandas
+numpy
+pyyaml
+matplotlib
+# Modèles
+torch
+transformers>=4.40
+# Tests
+pytest
+# Site (étape 9)
+fastapi
+uvicorn

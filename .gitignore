@@ -1,0 +1,20 @@
+# Données : jamais poussées (droits Valentin / CorBaMa)
+data/raw/
+data/processed/
+data/splits/
+data/evaluation/*.csv
+.env
+# Sorties lourdes
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+results/metrics/hyps/
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+# Front
+node_modules/
