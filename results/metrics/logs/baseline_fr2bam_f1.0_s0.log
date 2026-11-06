@@ -1,0 +1,59 @@
+15:33:27 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 8
+15:33:27 | INFO | entraînement du tokeniseur SentencePiece...
+15:33:37 | INFO | train : 36746 paires (sur 36813) | dev : 999
+15:33:38 | INFO | paramètres : 7.6 M
+15:34:41 | INFO | vitesse : 2.69 s/pas | 350 pas/époque | ≈ 15.7 min par époque
+15:35:12 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 8
+15:35:13 | INFO | train : 2991 paires (sur 3000) | dev : 999
+15:35:13 | INFO | paramètres : 7.6 M
+15:36:38 | INFO | epoch  1 | train 8.960 | dev 8.638 | 85s
+15:38:05 | INFO | epoch  2 | train 8.457 | dev 7.983 | 87s
+15:39:28 | INFO | epoch  3 | train 7.800 | dev 7.177 | 82s
+15:40:38 | INFO | test_in       n=100   chrF++=1.0    BLEU=0.01
+15:40:38 | INFO | test_in_norm  n=100   chrF++=0.0    BLEU=0.0
+15:40:38 | INFO | test_ood      n=100   chrF++=0.0    BLEU=0.0
+15:40:38 | INFO | terminé : entraînement 4.2 min, évaluation 1.2 min
+09:59:45 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 2
+09:59:46 | INFO | train : 36746 paires (sur 36813) | dev : 999
+09:59:47 | INFO | paramètres : 7.6 M
+10:00:50 | INFO | vitesse : 2.76 s/pas | 350 pas/époque | ≈ 16.1 min par époque
+10:00:57 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 4
+10:00:58 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:00:58 | INFO | paramètres : 7.6 M
+10:02:19 | INFO | vitesse : 3.57 s/pas | 350 pas/époque | ≈ 20.8 min par époque
+10:02:25 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 6
+10:02:26 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:02:27 | INFO | paramètres : 7.6 M
+10:03:40 | INFO | vitesse : 3.20 s/pas | 350 pas/époque | ≈ 18.7 min par époque
+10:03:47 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 8
+10:03:48 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:03:49 | INFO | paramètres : 7.6 M
+10:04:54 | INFO | vitesse : 2.87 s/pas | 350 pas/époque | ≈ 16.7 min par époque
+10:12:36 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 4
+10:12:37 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:12:38 | INFO | paramètres : 7.6 M
+10:13:29 | INFO | vitesse : 2.23 s/pas | 350 pas/époque | ≈ 13.0 min par époque
+10:13:36 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 2
+10:13:37 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:13:37 | INFO | paramètres : 7.6 M
+10:13:38 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 2
+10:13:39 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:13:40 | INFO | paramètres : 7.6 M
+10:15:36 | INFO | vitesse : 5.13 s/pas | 350 pas/époque | ≈ 29.9 min par époque
+10:15:47 | INFO | vitesse : 5.50 s/pas | 350 pas/époque | ≈ 32.1 min par époque
+10:15:56 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 1
+10:15:56 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 1
+10:15:56 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 1
+10:15:56 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 1
+10:15:57 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:15:57 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:15:57 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:15:57 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:15:58 | INFO | paramètres : 7.6 M
+10:15:58 | INFO | paramètres : 7.6 M
+10:15:58 | INFO | paramètres : 7.6 M
+10:15:58 | INFO | paramètres : 7.6 M
+10:18:47 | INFO | vitesse : 6.97 s/pas | 350 pas/époque | ≈ 40.7 min par époque
+10:18:48 | INFO | vitesse : 7.01 s/pas | 350 pas/époque | ≈ 40.9 min par époque
+10:18:50 | INFO | vitesse : 7.12 s/pas | 350 pas/époque | ≈ 41.5 min par époque
+10:18:52 | INFO | vitesse : 7.13 s/pas | 350 pas/époque | ≈ 41.6 min par époque

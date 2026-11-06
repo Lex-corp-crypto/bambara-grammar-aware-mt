@@ -1,0 +1,28 @@
+# Baseline : petit Transformer entraîné depuis zéro, sans grammaire.
+# Réglages de départ, NON optimisés : à ajuster après les premiers essais.
+tokenizer:
+  vocab_size: 8000
+  dir: data/processed/spm_baseline
+
+model:
+  d_model: 256
+  layers: 3          # encodeur et décodeur
+  heads: 4
+  ffn: 1024
+  dropout: 0.3       # fort : les données sont peu nombreuses
+
+training:
+  lr: 0.0007
+  warmup_steps: 500
+  weight_decay: 0.01
+  label_smoothing: 0.1
+  max_tokens: 3000   # jetons par lot (baisser si la mémoire manque)
+  max_len: 100       # phrases plus longues (en sous-mots) ignorées
+  epochs: 40
+  min_epochs: 10     # jamais d'arrêt avant : la perte peut stagner sur un palier
+  patience: 8        # puis arrêt si la validation ne s'améliore plus
+  grad_clip: 1.0
+
+eval:
+  beam: 4
+  eval_limit: 500    # phrases par jeu de test ; 0 = tout (long sur CPU)

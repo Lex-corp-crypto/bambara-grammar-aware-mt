@@ -1,0 +1,13 @@
+10:22:06 | INFO | baseline_fr2bam_f1.0_s0 | appareil : cpu | fils : 4
+10:22:07 | INFO | train : 36746 paires (sur 36813) | dev : 999
+10:22:07 | INFO | paramètres : 7.6 M
+10:39:26 | INFO | epoch  1 | train 6.916 | dev 5.722 | 1039s
+10:56:32 | INFO | epoch  2 | train 6.149 | dev 5.256 | 1027s
+11:13:50 | INFO | epoch  3 | train 5.639 | dev 4.772 | 1037s
+11:31:07 | INFO | epoch  4 | train 5.396 | dev 4.572 | 1037s
+11:55:37 | INFO | epoch  5 | train 5.267 | dev 4.465 | 1470s
+12:13:20 | INFO | epoch  6 | train 5.188 | dev 4.395 | 1063s
+12:15:06 | INFO | test_in       n=200   chrF++=8.86   BLEU=0.5
+12:15:06 | INFO | test_in_norm  n=200   chrF++=8.07   BLEU=0.41
+12:15:06 | INFO | test_ood      n=200   chrF++=7.36   BLEU=0.33
+12:15:06 | INFO | terminé : entraînement 111.2 min, évaluation 1.8 min

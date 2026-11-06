@@ -17,4 +17,4 @@ __pycache__/
 .pytest_cache/
 .venv/
 # Front
-node_modules/
+node_modules/results/scratch/
