@@ -1,0 +1,7 @@
+03:48:00 | INFO | nllb_fr2bam_decode_pilot_enc_f0.1_best_b4_nr0_rp1.15_lp1_n200_f1.0_s0 | fils : 4
+03:48:05 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+03:48:08 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+03:48:08 | INFO | gel : encoder | embeddings entraînés : False | entraînable 202 M / 373 M
+03:48:10 | INFO | poids rechargés : 508 tenseurs depuis results/nllb/weights/pilot_enc_f0.1_best.pt
+03:56:52 | INFO | test_in       n=200   chrF++=24.23  BLEU=4.6
+03:56:52 | INFO | terminé : entraînement 0 min, évaluation 9 min

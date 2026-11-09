@@ -1,0 +1,24 @@
+nohup: les entrées sont ignorées
+11:46:13 | INFO | nllb_fr2bam_none_f1.0_s0 | fils : 4
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/512 [00:00<?, ?it/s]Loading weights: 100%|██████████| 512/512 [00:00<00:00, 20978.08it/s]
+11:46:19 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+11:46:23 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+11:46:23 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+12:07:22 | INFO |   époque 1 | pas 50/1351 | perte 4.151 | 25.2 s/pas | reste ≈ 9.1 h
+12:34:17 | INFO |   époque 1 | pas 100/1351 | perte 3.998 | 28.7 s/pas | reste ≈ 10.0 h
+13:11:21 | INFO |   époque 1 | pas 150/1351 | perte 3.908 | 34.0 s/pas | reste ≈ 11.3 h
+13:50:31 | INFO |   époque 1 | pas 200/1351 | perte 3.853 | 37.2 s/pas | reste ≈ 11.9 h
+14:27:32 | INFO |   époque 1 | pas 250/1351 | perte 3.816 | 38.7 s/pas | reste ≈ 11.8 h
+15:03:05 | INFO |   époque 1 | pas 300/1351 | perte 3.777 | 39.3 s/pas | reste ≈ 11.5 h
+15:43:31 | INFO |   époque 1 | pas 350/1351 | perte 3.747 | 40.7 s/pas | reste ≈ 11.3 h
+16:24:13 | INFO |   époque 1 | pas 400/1351 | perte 3.719 | 41.7 s/pas | reste ≈ 11.0 h
+17:00:56 | INFO |   époque 1 | pas 450/1351 | perte 3.699 | 41.9 s/pas | reste ≈ 10.5 h
+17:38:55 | INFO |   époque 1 | pas 500/1351 | perte 3.675 | 42.3 s/pas | reste ≈ 10.0 h
+18:17:37 | INFO |   époque 1 | pas 550/1351 | perte 3.659 | 42.7 s/pas | reste ≈ 9.5 h
+18:54:37 | INFO |   époque 1 | pas 600/1351 | perte 3.641 | 42.8 s/pas | reste ≈ 8.9 h
+19:33:32 | INFO |   époque 1 | pas 650/1351 | perte 3.626 | 43.1 s/pas | reste ≈ 8.4 h
+20:12:07 | INFO |   époque 1 | pas 700/1351 | perte 3.611 | 43.3 s/pas | reste ≈ 7.8 h
+20:47:46 | INFO |   époque 1 | pas 750/1351 | perte 3.599 | 43.3 s/pas | reste ≈ 7.2 h
+21:22:00 | INFO |   époque 1 | pas 800/1351 | perte 3.589 | 43.2 s/pas | reste ≈ 6.6 h

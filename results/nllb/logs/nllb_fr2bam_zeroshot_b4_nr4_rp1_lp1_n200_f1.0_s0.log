@@ -1,0 +1,6 @@
+02:51:16 | INFO | nllb_fr2bam_zeroshot_b4_nr4_rp1_lp1_n200_f1.0_s0 | fils : 4
+03:09:23 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+03:09:25 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+03:09:25 | INFO | gel : encoder | embeddings entraînés : False | entraînable 202 M / 373 M
+03:16:18 | INFO | test_in       n=200   chrF++=23.31  BLEU=4.29
+03:16:18 | INFO | terminé : entraînement 0 min, évaluation 7 min

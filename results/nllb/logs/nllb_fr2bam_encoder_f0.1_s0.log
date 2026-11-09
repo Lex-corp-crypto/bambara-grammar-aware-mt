@@ -1,0 +1,11 @@
+23:13:48 | INFO | nllb_fr2bam_encoder_f0.1_s0 | fils : 4
+23:13:53 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+23:13:54 | INFO | train : 3678 paires (3 trop longues écartées) | dev : 999
+23:13:54 | INFO | gel : encoder | embeddings entraînés : False | entraînable 202 M / 373 M
+23:29:54 | INFO |   époque 1 | pas 50/136 | perte 4.170 | 19.2 s/pas | reste ≈ 0.5 h
+23:43:49 | INFO |   époque 1 | pas 100/136 | perte 4.006 | 18.0 s/pas | reste ≈ 0.2 h
+23:58:27 | INFO | époque  1 | train 3.952 | dev 2.599 | 45 min
+01:22:23 | INFO | test_in       n=500   chrF++=22.79  BLEU=4.8
+01:22:23 | INFO | test_in_norm  n=500   chrF++=21.58  BLEU=3.08
+01:22:23 | INFO | test_ood      n=500   chrF++=30.38  BLEU=8.04
+01:22:23 | INFO | terminé : entraînement 45 min, évaluation 84 min

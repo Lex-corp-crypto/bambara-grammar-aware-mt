@@ -1,0 +1,26 @@
+# NLLB-200 (distillé, 600M) fine-tuné sur CPU.
+# Réglages de départ, NON optimisés : à ajuster après le benchmark.
+model_name: facebook/nllb-200-distilled-600M   # licence CC-BY-NC-4.0
+keep_ids: data/processed/nllb_vocab/keep_ids.json
+
+freeze: encoder        # none | encoder | decoder
+train_embed: false     # false : plus rapide et moins de mémoire
+
+training:
+  optim: adamw         # adamw | adafactor (adafactor : bien moins de mémoire)
+  lr: 0.0001
+  warmup_steps: 50
+  weight_decay: 0.0
+  label_smoothing: 0.1
+  max_tokens: 800      # jetons par micro-lot (baisser si la mémoire manque)
+  accum: 4             # micro-lots cumulés par mise à jour (lot effectif ≈ 3200 jetons)
+  max_len: 128         # paires plus longues (en sous-mots) ignorées
+  epochs: 3
+  patience: 2
+  grad_clip: 1.0
+  ckpt_minutes: 30     # sauvegarde de reprise toutes les 30 min
+
+eval:
+  beam: 4
+  no_repeat_ngram_size: 3   # protocole fixé par l'étude de décodage
+  eval_limit: 500

@@ -1,0 +1,23 @@
+=== HEURE ===
+sam. 07 nov. 2026 22:06:25 GMT
+=== UPTIME (depuis quand le PC est allumé) ===
+up 1 hour, 52 minutes
+=== PROCESSUS NLLB EN COURS (nombre) ===
+0
+=== SUIVI nllb_pilot.log (lignes utiles) ===
+=== SUIVI nllb_pilot2.log ===
+=== RESULTATS ENREGISTRES ===
+aucun résultat enregistré
+=== FICHIERS DE REPRISE ===
+aucun
+=== VEILLE BLOQUEE ? ===
+masked
+=== PROFIL ENERGIE / MEMOIRE / DISQUE ===
+Power Profile: Balanced
+
+thread 'main' (33726) panicked at /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/stdio.rs:1165:9:
+failed printing to stdout: Broken pipe (os error 32)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+               total       utilisé      libre     partagé tamp/cache   disponible
+Mem:            13Gi       8,4Gi       1,0Gi        62Mi       5,1Gi       5,1Gi
+/dev/nvme0n1p6     226G    105G  111G  49% /

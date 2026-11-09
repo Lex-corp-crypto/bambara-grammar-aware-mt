@@ -1,0 +1,18 @@
+=== HEURE / PROCESSUS ===
+lun. 09 nov. 2026 07:53:37 GMT
+entraînements actifs : 2
+=== ERREURS EVENTUELLES ===
+=== TABLEAU DE L'ETUDE DE DECODAGE ===
+zeroshot  nr=0 rp=1.0   chrF++=23.3   BLEU=4.28  longueur/réf=1.12 répétitions=2%
+decode    nr=0 rp=1.0   chrF++=23.61  BLEU=3.86  longueur/réf=1.20 répétitions=8%
+zeroshot  nr=3 rp=1.0   chrF++=23.3   BLEU=4.28  longueur/réf=1.11 répétitions=0%
+decode    nr=3 rp=1.0   chrF++=24.79  BLEU=5.02  longueur/réf=1.03 répétitions=0%
+zeroshot  nr=4 rp=1.0   chrF++=23.31  BLEU=4.29  longueur/réf=1.11 répétitions=2%
+decode    nr=4 rp=1.0   chrF++=24.76  BLEU=4.98  longueur/réf=1.03 répétitions=2%
+zeroshot  nr=0 rp=1.15  chrF++=23.42  BLEU=4.25  longueur/réf=1.13 répétitions=2%
+decode    nr=0 rp=1.15  chrF++=24.23  BLEU=4.6   longueur/réf=1.09 répétitions=4%
+=== AVANCEMENT DE LA COURBE (si lancée) ===
+06:22:54 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+06:51:25 | INFO |   époque 1 | pas 50/680 | perte 4.191 | 34.2 s/pas | reste ≈ 6.0 h
+07:18:46 | INFO |   époque 1 | pas 100/680 | perte 4.008 | 33.5 s/pas | reste ≈ 5.4 h
+07:44:00 | INFO |   époque 1 | pas 150/680 | perte 3.926 | 32.4 s/pas | reste ≈ 4.8 h

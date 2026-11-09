@@ -18,3 +18,6 @@ __pycache__/
 .venv/
 # Front
 node_modules/results/scratch/
+
+# étiquettes POS (dérivées de CorBaMa : jamais publiées)
+data/tags/
