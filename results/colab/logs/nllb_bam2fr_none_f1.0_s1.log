@@ -1,0 +1,36 @@
+20:13:48 | INFO | nllb_bam2fr_none_f1.0_s1 | appareil : cuda | fils : 2
+20:13:56 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+20:14:03 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+20:14:08 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+20:14:41 | INFO |   époque 1 | pas 50/1351 | perte 3.349 | 0.7 s/pas | reste ≈ 0.2 h
+20:15:13 | INFO |   époque 1 | pas 100/1351 | perte 3.253 | 0.7 s/pas | reste ≈ 0.2 h
+20:15:46 | INFO |   époque 1 | pas 150/1351 | perte 3.199 | 0.7 s/pas | reste ≈ 0.2 h
+20:16:19 | INFO |   époque 1 | pas 200/1351 | perte 3.165 | 0.7 s/pas | reste ≈ 0.2 h
+20:16:51 | INFO |   époque 1 | pas 250/1351 | perte 3.138 | 0.7 s/pas | reste ≈ 0.2 h
+20:17:24 | INFO |   époque 1 | pas 300/1351 | perte 3.115 | 0.7 s/pas | reste ≈ 0.2 h
+20:17:58 | INFO |   époque 1 | pas 350/1351 | perte 3.090 | 0.7 s/pas | reste ≈ 0.2 h
+20:18:30 | INFO |   époque 1 | pas 400/1351 | perte 3.075 | 0.7 s/pas | reste ≈ 0.2 h
+20:19:02 | INFO |   époque 1 | pas 450/1351 | perte 3.060 | 0.7 s/pas | reste ≈ 0.2 h
+20:19:36 | INFO |   époque 1 | pas 500/1351 | perte 3.046 | 0.7 s/pas | reste ≈ 0.2 h
+20:20:09 | INFO |   époque 1 | pas 550/1351 | perte 3.038 | 0.7 s/pas | reste ≈ 0.1 h
+20:20:42 | INFO |   époque 1 | pas 600/1351 | perte 3.030 | 0.7 s/pas | reste ≈ 0.1 h
+20:21:14 | INFO |   époque 1 | pas 650/1351 | perte 3.020 | 0.7 s/pas | reste ≈ 0.1 h
+20:21:47 | INFO |   époque 1 | pas 700/1351 | perte 3.008 | 0.7 s/pas | reste ≈ 0.1 h
+20:22:20 | INFO |   époque 1 | pas 750/1351 | perte 2.999 | 0.7 s/pas | reste ≈ 0.1 h
+20:22:53 | INFO |   époque 1 | pas 800/1351 | perte 2.991 | 0.7 s/pas | reste ≈ 0.1 h
+20:23:26 | INFO |   époque 1 | pas 850/1351 | perte 2.983 | 0.7 s/pas | reste ≈ 0.1 h
+20:23:59 | INFO |   époque 1 | pas 900/1351 | perte 2.974 | 0.7 s/pas | reste ≈ 0.1 h
+20:24:32 | INFO |   époque 1 | pas 950/1351 | perte 2.968 | 0.7 s/pas | reste ≈ 0.1 h
+20:25:05 | INFO |   époque 1 | pas 1000/1351 | perte 2.962 | 0.7 s/pas | reste ≈ 0.1 h
+20:25:38 | INFO |   époque 1 | pas 1050/1351 | perte 2.957 | 0.7 s/pas | reste ≈ 0.1 h
+20:26:10 | INFO |   époque 1 | pas 1100/1351 | perte 2.952 | 0.7 s/pas | reste ≈ 0.0 h
+20:26:43 | INFO |   époque 1 | pas 1150/1351 | perte 2.950 | 0.7 s/pas | reste ≈ 0.0 h
+20:27:16 | INFO |   époque 1 | pas 1200/1351 | perte 2.945 | 0.7 s/pas | reste ≈ 0.0 h
+20:27:49 | INFO |   époque 1 | pas 1250/1351 | perte 2.941 | 0.7 s/pas | reste ≈ 0.0 h
+20:28:22 | INFO |   époque 1 | pas 1300/1351 | perte 2.938 | 0.7 s/pas | reste ≈ 0.0 h
+20:28:55 | INFO |   époque 1 | pas 1350/1351 | perte 2.934 | 0.7 s/pas | reste ≈ 0.0 h
+20:29:02 | INFO | époque  1 | train 2.934 | dev 1.610 | 15 min
+20:32:31 | INFO | test_in       n=500   chrF++=25.13  BLEU=6.69
+20:32:31 | INFO | test_in_norm  n=500   chrF++=23.87  BLEU=5.0
+20:32:31 | INFO | test_ood      n=500   chrF++=28.97  BLEU=6.43
+20:32:31 | INFO | terminé : entraînement 16 min, évaluation 2 min

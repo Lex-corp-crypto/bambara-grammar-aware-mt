@@ -21,3 +21,6 @@ node_modules/results/scratch/
 
 # étiquettes POS (dérivées de CorBaMa : jamais publiées)
 data/tags/
+
+# étiqueteur appris sur CorBaMa : dérivé, local seulement
+results/tagger/

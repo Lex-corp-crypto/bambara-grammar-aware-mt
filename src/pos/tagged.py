@@ -56,3 +56,43 @@ def parse_tagged(text):
     """[(mot, étiquette)] à partir d'un texte étiqueté (pour l'analyse d'erreurs)."""
     return [(m.group(1), m.group(2)) for m in
             re.finditer(r"([^\s|]+)\|([A-Z][A-Z0-9_]*)\|", text)]
+
+
+# ---- format COMPACT (par défaut pour NLLB) : mot|N  -----------------------------------------
+# Une seule lettre MAJUSCULE après « | », sans barre fermante ; la ponctuation n'est jamais
+# étiquetée (son étiquette ne porte aucune information). Coût mesuré avec le tokeniseur NLLB :
+# 2 sous-mots par mot étiqueté (contre 4-5 pour |NOM|), soit x2,3 la longueur au lieu de x4,3.
+# Réversible exactement : le texte d'origine ne contient jamais « | » (inline le refuse), et
+# l'étiquette fait toujours exactement une lettre ASCII, donc « |X » se retire sans ambiguïté.
+COMPACT_RE = re.compile(r"\|[A-Z]")
+_PUNCT_TOKEN = re.compile(r"[.,!?'\";:()\[\]]")
+
+
+def is_punct_token(tok):
+    return _PUNCT_TOKEN.fullmatch(tok) is not None
+
+
+def inline_compact(text, spans, letters):
+    """letters[i] : une lettre A-Z, ou None (jeton non étiqueté)."""
+    if len(spans) != len(letters):
+        raise ValueError("autant de lettres que de jetons")
+    if "|" in text:
+        raise ValueError("le texte contient déjà « | »")
+    out, pos = [], 0
+    for (s, e), l in zip(spans, letters):
+        out.append(text[pos:e])
+        if l is not None:
+            if not (len(l) == 1 and "A" <= l <= "Z"):
+                raise ValueError(f"lettre invalide : {l!r}")
+            out.append("|" + l)
+        pos = e
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def strip_compact(text):
+    return COMPACT_RE.sub("", text)
+
+
+def strip_any(text, style="compact"):
+    return strip_compact(text) if style == "compact" else strip_tags(text)

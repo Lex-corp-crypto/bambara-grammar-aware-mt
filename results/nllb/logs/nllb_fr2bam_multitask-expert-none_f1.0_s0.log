@@ -1,0 +1,14 @@
+06:31:04 | INFO | nllb_fr2bam_multitask-expert-none_f1.0_s0 | fils : 8
+06:31:09 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+06:31:17 | INFO | multitask : tête sur le décodeur, 11 étiquettes, poids 0.3
+06:31:17 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+06:31:17 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+06:33:51 | INFO | BENCHMARK entraînement : {'s_par_lot': 18.92, 'lots_par_epoque': 1352, 'tokens_cible_par_lot': 676, 'epoque_heures': 7.1, 'ram_pic_Go': 9.8}
+06:34:23 | INFO | BENCHMARK traduction : 2.01 s/phrase -> 3 x 500 phrases ≈ 50 min
+09:39:58 | INFO | nllb_fr2bam_multitask-expert-none_f1.0_s0 | fils : 4
+09:40:03 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+09:40:12 | INFO | multitask : tête sur le décodeur, 11 étiquettes, poids 0.3
+09:40:12 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+09:40:12 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+09:43:19 | INFO | BENCHMARK entraînement : {'s_par_lot': 23.44, 'lots_par_epoque': 1352, 'tokens_cible_par_lot': 676, 'epoque_heures': 8.8, 'ram_pic_Go': 9.8}
+09:43:54 | INFO | BENCHMARK traduction : 2.15 s/phrase -> 3 x 500 phrases ≈ 54 min

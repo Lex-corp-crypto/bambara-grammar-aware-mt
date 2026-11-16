@@ -1,0 +1,56 @@
+--- démarrages ---
+lex_luth pts/0        :1               Wed Nov 11 22:46 - 23:07  (00:20)
+runlevel (to lvl 5)   7.1.5-76070105-g Wed Nov 11 22:45   still running
+reboot   system boot  7.1.5-76070105-g Wed Nov 11 22:44   still running
+shutdown system down  7.1.5-76070105-g Wed Nov 11 15:55 - 22:44  (06:49)
+runlevel (to lvl 5)   7.1.5-76070105-g Wed Nov 11 13:37 - 15:55  (02:18)
+reboot   system boot  7.1.5-76070105-g Wed Nov 11 13:37 - 15:55  (02:18)
+shutdown system down  7.1.5-76070105-g Wed Nov 11 11:52 - 13:37  (01:44)
+lex_luth pts/2        :1               Wed Nov 11 09:41 - down   (02:11)
+--- derniers messages noyau avant l'arrêt ---
+nov. 11 15:41:04 pop-os kernel:  sda: sda1
+nov. 11 15:41:04 pop-os kernel: sd 0:0:0:0: [sda] Attached SCSI removable disk
+nov. 11 15:41:05 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:41:06 pop-os kernel: ntfs3(sda1): It is recommended to use chkdsk.
+nov. 11 15:41:07 pop-os kernel: [UFW BLOCK] IN=wlp2s0 OUT= MAC=b8:9a:2a:d2:35:93:ca:ea:b2:9e:dc:56:08:00 SRC=192.168.22.3 DST=192.168.16.99 LEN=1257 TOS=0x00 PREC=0x00 TTL=128 ID=60187 PROTO=UDP SPT=3702 DPT=35562 LEN=1237 
+nov. 11 15:41:08 pop-os kernel: ntfs3(sda1): volume is dirty and "force" flag is not set!
+nov. 11 15:41:11 pop-os kernel: ntfs3(sda1): It is recommended to use chkdsk.
+nov. 11 15:41:11 pop-os kernel: ntfs3(sda1): volume is dirty and "force" flag is not set!
+nov. 11 15:41:11 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:41:12 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:41:17 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:41:20 pop-os kernel: ntfs3(sda1): It is recommended to use chkdsk.
+nov. 11 15:41:20 pop-os kernel: ntfs3(sda1): volume is dirty and "force" flag is not set!
+nov. 11 15:41:24 pop-os kernel: usb 1-3: USB disconnect, device number 5
+nov. 11 15:41:24 pop-os kernel: [UFW BLOCK] IN=wlp2s0 OUT= MAC= SRC=fe80:0000:0000:0000:a17b:4905:41e4:d409 DST=ff02:0000:0000:0000:0000:0000:0000:000c LEN=655 TC=0 HOPLIMIT=1 FLOWLBL=531289 PROTO=UDP SPT=33682 DPT=3702 LEN=615 
+nov. 11 15:41:27 pop-os kernel: [UFW BLOCK] IN=wlp2s0 OUT= MAC=b8:9a:2a:d2:35:93:ca:ea:b2:9e:dc:56:08:00 SRC=192.168.22.3 DST=192.168.16.99 LEN=1257 TOS=0x00 PREC=0x00 TTL=128 ID=60192 PROTO=UDP SPT=3702 DPT=36963 LEN=1237 
+nov. 11 15:42:21 pop-os kernel: [UFW BLOCK] IN=wlp2s0 OUT= MAC=33:33:00:00:00:01:60:22:32:37:0e:d0:86:dd SRC=fe80:0000:0000:0000:6222:32ff:fe37:0ed0 DST=ff02:0000:0000:0000:0000:0000:0000:0001 LEN=422 TC=0 HOPLIMIT=1 FLOWLBL=1042788 PROTO=UDP SPT=53440 DPT=10001 LEN=382 
+nov. 11 15:42:22 pop-os kernel: [UFW BLOCK] IN=wlp2s0 OUT= MAC=33:33:00:00:00:01:58:d6:1f:c9:b0:b0:86:dd SRC=fe80:0000:0000:0000:5ad6:1fff:fec9:b0b0 DST=ff02:0000:0000:0000:0000:0000:0000:0001 LEN=370 TC=0 HOPLIMIT=1 FLOWLBL=336337 PROTO=UDP SPT=47475 DPT=10001 LEN=330 
+nov. 11 15:51:35 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:51:43 pop-os kernel: i2c_amd_mp2 0000:04:00.7: received irq without message
+nov. 11 15:55:24 pop-os kernel: workqueue: drm_mode_rmfb_work_fn hogged CPU for >10000us 4 times, consider switching to WQ_UNBOUND
+nov. 11 15:55:24 pop-os kernel: wlp2s0: deauthenticating from 32:70:4e:ce:f3:b9 by local choice (Reason: 3=DEAUTH_LEAVING)
+nov. 11 15:55:27 pop-os systemd-shutdown[1]: Syncing filesystems and block devices.
+nov. 11 15:55:27 pop-os systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+nov. 11 15:55:27 pop-os systemd-journald[405]: Received SIGTERM from PID 1 (systemd-shutdow).
+--- erreurs mémoire / OOM / températures ---
+nov. 11 13:37:06 pop-os kernel: acpi LNXTHERM:04: registered as thermal_zone4
+nov. 11 13:37:06 pop-os kernel: ACPI: thermal: Thermal Zone [LOCZ] (38 C)
+nov. 11 13:37:06 pop-os kernel: acpi LNXTHERM:05: registered as thermal_zone5
+nov. 11 13:37:06 pop-os kernel: ACPI: thermal: Thermal Zone [BATZ] (30 C)
+nov. 11 13:37:08 pop-os kernel: MCE: In-kernel MCE decoding enabled.
+nov. 11 13:37:10 pop-os dbus-broker-launch[1103]: Invalid group-name in /usr/share/dbus-1/system.d/org.freedesktop.thermald.conf +19: group="power"
+nov. 11 13:37:10 pop-os systemd[1]: Starting thermald.service - Thermal Daemon Service...
+nov. 11 13:37:10 pop-os thermald[1154]: Unsupported cpu model or platform
+nov. 11 13:37:10 pop-os systemd[1]: thermald.service: Deactivated successfully.
+nov. 11 13:37:10 pop-os systemd[1]: Started thermald.service - Thermal Daemon Service.
+--- mémoire vue maintenant ---
+               total       utilisé      libre     partagé tamp/cache   disponible
+Mem:            21Gi       5,9Gi        11Gi        36Mi       5,7Gi        15Gi
+--- températures ---
+temp1:        +40.0°C  
+temp1:        +31.0°C  
+k10temp-pci-00c3
+temp1:        +39.0°C  
+temp1:        +70.0°C  
+temp1:        +42.0°C  

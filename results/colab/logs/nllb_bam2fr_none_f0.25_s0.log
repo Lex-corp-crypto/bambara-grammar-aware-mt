@@ -1,0 +1,15 @@
+18:23:02 | INFO | nllb_bam2fr_none_f0.25_s0 | appareil : cuda | fils : 2
+18:23:09 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+18:23:10 | INFO | train : 9198 paires (5 trop longues écartées) | dev : 999
+18:23:15 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+18:23:49 | INFO |   époque 1 | pas 50/340 | perte 3.343 | 0.7 s/pas | reste ≈ 0.1 h
+18:24:22 | INFO |   époque 1 | pas 100/340 | perte 3.247 | 0.7 s/pas | reste ≈ 0.0 h
+18:24:54 | INFO |   époque 1 | pas 150/340 | perte 3.175 | 0.7 s/pas | reste ≈ 0.0 h
+18:25:28 | INFO |   époque 1 | pas 200/340 | perte 3.143 | 0.7 s/pas | reste ≈ 0.0 h
+18:26:01 | INFO |   époque 1 | pas 250/340 | perte 3.116 | 0.7 s/pas | reste ≈ 0.0 h
+18:26:34 | INFO |   époque 1 | pas 300/340 | perte 3.096 | 0.7 s/pas | reste ≈ 0.0 h
+18:27:07 | INFO | époque  1 | train 3.084 | dev 1.783 | 4 min
+18:30:08 | INFO | test_in       n=500   chrF++=23.25  BLEU=5.08
+18:30:08 | INFO | test_in_norm  n=500   chrF++=21.86  BLEU=3.91
+18:30:08 | INFO | test_ood      n=500   chrF++=27.26  BLEU=5.47
+18:30:09 | INFO | terminé : entraînement 5 min, évaluation 2 min

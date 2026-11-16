@@ -1,0 +1,18 @@
+21:46:42 | INFO | nllb_fr2bam_multitask-expert-none_f0.25_s0 | fils : 8
+21:46:49 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+21:46:54 | INFO | multitask : tête sur le décodeur, 11 étiquettes, poids 0.3
+21:46:54 | INFO | train : 9198 paires (5 trop longues écartées) | dev : 999
+21:46:54 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+22:10:57 | INFO |   époque 1 | pas 50/340 | perte 4.762 | 28.9 s/pas | reste ≈ 2.3 h
+22:28:50 | INFO |   époque 1 | pas 100/340 | perte 4.579 | 25.2 s/pas | reste ≈ 1.7 h
+22:47:07 | INFO |   époque 1 | pas 150/340 | perte 4.453 | 24.1 s/pas | reste ≈ 1.3 h
+23:05:22 | INFO |   époque 1 | pas 200/340 | perte 4.377 | 23.5 s/pas | reste ≈ 0.9 h
+23:23:39 | INFO |   époque 1 | pas 250/340 | perte 4.309 | 23.2 s/pas | reste ≈ 0.6 h
+23:41:56 | INFO |   époque 1 | pas 300/340 | perte 4.264 | 23.0 s/pas | reste ≈ 0.3 h
+00:00:09 | INFO | époque  1 | train 4.235 | dev 2.394 | 133 min
+00:00:15 | INFO | poids entraînés sauvegardés : results/nllb/weights/nllb_fr2bam_multitask-expert-none_f0.25_s0.pt
+00:04:12 | INFO | précision de la tête d'étiquettes (validation, sous-mots) : 61.8 %
+00:41:20 | INFO | test_in       n=500   chrF++=24.48  BLEU=6.68
+00:41:20 | INFO | test_in_norm  n=500   chrF++=24.56  BLEU=5.63
+00:41:20 | INFO | test_ood      n=500   chrF++=31.36  BLEU=9.77
+00:41:20 | INFO | terminé : entraînement 133 min, évaluation 37 min

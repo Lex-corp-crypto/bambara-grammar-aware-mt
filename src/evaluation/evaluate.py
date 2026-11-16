@@ -17,19 +17,7 @@ from pathlib import Path
 
 from src.evaluation.metrics import bleu, chrf
 
-_DROP = re.compile(r"[^\w\s'\-]", re.UNICODE)
-
-
-def normalize_for_eval(text):
-    """Minuscules, ponctuation retirée (sauf apostrophe et trait d'union)."""
-    text = _DROP.sub(" ", text.lower().replace("_", " "))
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def make_normalized_testset(records):
-    """Même phrases, même id, texte normalisé des deux côtés."""
-    return [{**r, "id": r["id"] + ":norm", "fr": normalize_for_eval(r["fr"]),
-             "bam": normalize_for_eval(r["bam"])} for r in records]
+from src.evaluation.normalize import _DROP, make_normalized_testset, normalize_for_eval  # noqa: F401
 
 
 def fields(direction):
@@ -88,6 +76,7 @@ def fake_model(kind, testsets, direction):
         table = {r[src_f]: r[ref_f] for recs in testsets.values() for r in recs}
         return lambda xs: [table[x] for x in xs]
     raise ValueError(kind)
+
 
 def evaluate_fake(kind, testsets, direction):
     """Évalue un faux modèle jeu par jeu : l'oracle a sa propre table pour

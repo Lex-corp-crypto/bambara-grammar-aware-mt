@@ -162,3 +162,74 @@ def test_fix_lexicon_and_accuracy_corbama(tmp_path):
     assert acc["rules_v2"]["accuracy"] == 0.75 or acc["rules_v2"]["accuracy"] == 1.0
     assert acc["rules_v1"]["accuracy"] < acc["rules_v2"]["accuracy"] or acc["rules_v1"]["accuracy"] <= 0.75
     assert acc["random"]["accuracy"] <= 1.0 and "NON indépendant" in r.stdout
+
+
+def test_train_corbama_tagger_learns_and_writes_tags(tmp_path):
+    """Mini « CorBaMa » synthétique : l'étiqueteur doit apprendre la règle, sans fuite
+    entre fichiers, écrire des étiquettes alignées, et ne rien afficher de textuel."""
+    proj = tmp_path / "oldproj"
+    proj.mkdir()
+    (proj / "bambara_pos_utils.py").write_text(FAKE_UTILS, encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    cb = tmp_path / "cb"
+    cb.mkdir()
+    lex = {"den": ("n", "NOM"), "muso": ("n", "NOM"), "taa": ("v", "VERBE"), "kɛ": ("v", "VERBE"),
+           "bɛ": ("pm", "AUX"), "ye": ("pp", "POSTP"), "ni": ("conj", "CONJ"), ".": ("c", "PUNCT")}
+    rng = random.Random(0)
+    words = list(lex)
+    for f in range(30):
+        lines = []
+        for _ in range(12):
+            ws = [rng.choice(words[:-1]) for _ in range(rng.randrange(3, 7))] + ["."]
+            lines.append(" ".join(f"{w}/{lex[w][0]}/{lex[w][1]}" for w in ws))
+        (cb / f"f{f}.dis.html").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tags_in = tmp_path / "rules_v2.jsonl"
+    rows = [{"id": "dev:0", "tokens": ["den", "bɛ", "taa", "."], "spans": [[0, 3], [4, 6], [7, 10], [10, 11]],
+             "tags": ["NOM", "AUX", "VERBE", "PUNCT"]},
+            {"id": "dev:1", "tokens": ["zzzinconnu", "ye"], "spans": [[0, 10], [11, 13]], "tags": ["NOM", "POSTP"]}]
+    tags_in.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+    out_tags, res = tmp_path / "tags", tmp_path / "res"
+    r = subprocess.run([sys.executable, "-m", "src.pos.train_corbama_tagger", "--pos-project", str(proj),
+                        "--corbama-dir", str(cb), "--tags-in", str(tags_in), "--tags-out", str(out_tags),
+                        "--results", str(res), "--epochs", "6", "--patience", "3", "--threads", "2"],
+                       cwd=root, capture_output=True, text=True,
+                       env={"PYTHONPATH": str(root), "PATH": "/usr/bin:/bin"})
+    assert r.returncode == 0, r.stderr + r.stdout
+    rep = json.loads((res / "coarse" / "report.json").read_text(encoding="utf-8"))
+    assert rep["en_11_etiquettes"]["accuracy"] > 0.95
+    assert "rules_v2_memes_phrases" in rep and "couverture_bayelemabaga" in rep
+    exp = [json.loads(l) for l in open(out_tags / "expert.jsonl", encoding="utf-8")]
+    assert [len(e["tags"]) for e in exp] == [4, 2] and exp[0]["tags"] == ["NOM", "AUX", "VERBE", "PUNCT"]
+    fine = [json.loads(l) for l in open(out_tags / "expert_fine.jsonl", encoding="utf-8")]
+    assert fine[0]["tags"][1] == "pm" and fine[0]["tags11"] == ["NOM", "AUX", "VERBE", "PUNCT"]
+    assert "terminé" in r.stdout and "den bɛ taa" not in r.stdout          # aucun texte du corpus affiché
+    # reprise : relancer ne réentraîne pas (déjà à 6 époques) et redonne les mêmes étiquettes
+    r2 = subprocess.run([sys.executable, "-m", "src.pos.train_corbama_tagger", "--pos-project", str(proj),
+                         "--corbama-dir", str(cb), "--tags-in", str(tags_in), "--tags-out", str(out_tags),
+                         "--results", str(res), "--epochs", "6", "--patience", "3", "--threads", "2"],
+                        cwd=root, capture_output=True, text=True,
+                        env={"PYTHONPATH": str(root), "PATH": "/usr/bin:/bin"})
+    assert r2.returncode == 0 and "reprise" in r2.stdout
+
+
+def test_build_tags_runs_without_sacrebleu_and_tags_test_in_norm(tmp_path):
+    """Le Python de l'ancien projet n'a pas sacrebleu : build_tags ne doit pas en dépendre,
+    et doit étiqueter aussi test_in_norm (texte minuscule sans ponctuation)."""
+    proj = tmp_path / "oldproj"
+    proj.mkdir()
+    (proj / "bambara_pos_utils.py").write_text(FAKE_UTILS, encoding="utf-8")
+    sp = tmp_path / "splits"
+    sp.mkdir()
+    rec = {"id": "bayelemabaga:test:0", "fr": "x", "bam": "A ye ni bɛ taa."}
+    (sp / "test_in.jsonl").write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+    out = tmp_path / "tags"
+    root = Path(__file__).resolve().parent.parent
+    code = ("import sys, runpy; sys.modules['sacrebleu'] = None; "
+            "sys.argv = ['build_tags', '--pos-project', %r, '--splits', %r, '--out', %r]; "
+            "runpy.run_module('src.pos.build_tags', run_name='__main__')" % (str(proj), str(sp), str(out)))
+    r = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True,
+                       env={"PYTHONPATH": str(root), "PATH": "/usr/bin:/bin"})
+    assert r.returncode == 0, r.stderr + r.stdout
+    v2 = {json.loads(l)["id"]: json.loads(l) for l in open(out / "rules_v2.jsonl", encoding="utf-8")}
+    assert set(v2) == {"bayelemabaga:test:0", "bayelemabaga:test:0:norm"}
+    assert v2["bayelemabaga:test:0:norm"]["tokens"] == ["a", "ye", "ni", "bɛ", "taa"]

@@ -1,0 +1,50 @@
+nohup: les entrées sont ignorées
+=== 11:04:30 1/5 installation ===
+=== 11:04:30 2/5 tests ===
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+17 passed, 1 warning in 33.73s
+=== 11:05:05 3/5 tokeniseur, format compact, étiquettes : expert ===
+--- texte étiqueté (expert) ---
+{
+ "phrases": 300,
+ "longueur_sous_mots": {
+  "sans_etiquettes_moyenne": 23.8,
+  "avec_etiquettes_moyenne": 53.8,
+  "avec_etiquettes_p95": 124,
+  "part_au_dessus_de_max_len": 0.0
+ },
+ "aller_retour_identique": 0.91,
+ "texte_et_etiquettes_retrouves": 0.91,
+ "pieces_contenant_barre": [
+  "|"
+ ],
+ "pieces_barre_melangees_a_d_autres_caracteres": []
+}
+=== 11:05:18 3/5 tokeniseur, format compact, étiquettes : expert_fine ===
+--- texte étiqueté (expert_fine) ---
+{
+ "phrases": 300,
+ "longueur_sous_mots": {
+  "sans_etiquettes_moyenne": 23.8,
+  "avec_etiquettes_moyenne": 53.8,
+  "avec_etiquettes_p95": 124,
+  "part_au_dessus_de_max_len": 0.0
+ },
+ "aller_retour_identique": 0.91,
+ "texte_et_etiquettes_retrouves": 0.91,
+ "pieces_contenant_barre": [
+  "|"
+ ],
+ "pieces_barre_melangees_a_d_autres_caracteres": []
+}
+=== 11:05:30 4/5 vitesse réelle fr->bam interleaved (construit d'abord le vocabulaire : ~10 min) ===
+11:06:47 | INFO | vocabulaire : 20028 jetons gardés | paramètres 615 M -> 373 M
+11:06:55 | INFO | train : 36796 paires (17 trop longues écartées) | dev : 1000
+11:09:32 | INFO | BENCHMARK entraînement : {'s_par_lot': 20.22, 'lots_par_epoque': 2679, 'tokens_cible_par_lot': 753, 'epoque_heures': 15.0, 'ram_pic_Go': 10.4}
+11:11:10 | INFO | BENCHMARK traduction : 6.14 s/phrase -> 3 x 500 phrases ≈ 154 min
+=== 11:11:12 5/5 vitesse réelle bam->fr tags_input ===
+11:11:22 | INFO | vocabulaire : 20028 jetons gardés | paramètres 615 M -> 373 M
+11:11:30 | INFO | train : 36796 paires (17 trop longues écartées) | dev : 1000
+11:14:14 | INFO | BENCHMARK entraînement : {'s_par_lot': 20.57, 'lots_par_epoque': 2679, 'tokens_cible_par_lot': 379, 'epoque_heures': 15.3, 'ram_pic_Go': 9.1}
+11:15:15 | INFO | BENCHMARK traduction : 3.84 s/phrase -> 3 x 500 phrases ≈ 96 min
+=== 11:15:17 TERMINÉ ===

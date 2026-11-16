@@ -15,6 +15,7 @@ from pathlib import Path
 import json
 
 import torch
+from transformers import LogitsProcessor, LogitsProcessorList
 
 # Identifiants spéciaux de NLLB. Ils sont conservés EN TÊTE (0..3) après réduction.
 BOS, PAD, EOS, UNK = 0, 1, 2, 3
@@ -74,6 +75,24 @@ class NllbCodec:
     def encode(self, texts, lang_code):
         """Liste de textes -> listes d'identifiants (espace réduit)."""
         return [self.to_new(x) for x in self.encode_old(texts, lang_code)]
+
+    def encode_with_tags(self, texts, lang_code, entries, tag_index):
+        """Comme encode(), plus une étiquette par sous-mot (celle du mot qui le contient ;
+        -100 pour le code de langue, </s> et tout sous-mot hors d'un mot). `entries` :
+        (jetons, positions, étiquettes) de chaque texte ; l'alignement se fait par les
+        positions de caractères, donc il ne dépend pas de la façon dont « ▁ » est compté."""
+        lid = self.lang_old(lang_code)
+        out = []
+        for i in range(0, len(texts), 1000):
+            chunk = list(texts[i:i + 1000])
+            enc = self.tok(chunk, add_special_tokens=False, return_offsets_mapping=True)
+            for ids, offs, (_, spans, tags) in zip(enc["input_ids"], enc["offset_mapping"], entries[i:i + 1000]):
+                lab = []
+                for s, e in offs:
+                    k = next((j for j, (a, b) in enumerate(spans) if a < e and s < b), None)
+                    lab.append(tag_index[tags[k]] if k is not None else -100)
+                out.append((self.to_new([lid] + list(ids) + [EOS]), [-100] + lab + [-100]))
+        return out
 
     def lang_new(self, code):
         return self.old2new[self.lang_old(code)]
@@ -186,12 +205,62 @@ def load_pretrained(name):
 
 
 # ---- traduction ----------------------------------------------------------------
+def bar_counts(codec):
+    """Nombre de « | » dans chaque jeton (espace réduit) : sert à repérer les étiquettes."""
+    return [codec.tok.convert_ids_to_tokens(o).count("|") for o in codec.keep]
+
+
+def merge_keep_ids(a, b):
+    return sorted(set(a) | set(b))
+
+
+class TagAwareNoRepeat(LogitsProcessor):
+    """Interdit de répéter un n-gramme de sous-mots, en IGNORANT les étiquettes
+    |ETIQ| (sinon « |NOM| » répété serait interdit à tort). L'état « dans une
+    étiquette » est suivi par la parité des « | » rencontrés ; dans une étiquette,
+    rien n'est bloqué."""
+
+    def __init__(self, n, bars, style="compact"):
+        self.n, self.bars, self.style = n, bars, style
+
+    def __call__(self, input_ids, scores):
+        n = self.n
+        for row in range(input_ids.shape[0]):
+            kept, inside = [], False
+            if self.style == "compact":
+                # format « mot|N » : le jeton qui suit une barre est la lettre d'étiquette
+                for t in input_ids[row].tolist():
+                    if inside:
+                        inside = False
+                    elif self.bars[t]:
+                        inside = True
+                    else:
+                        kept.append(t)
+            else:
+                # format « mot|NOM| » : on suit la parité des barres
+                for t in input_ids[row].tolist():
+                    nb = self.bars[t]
+                    if nb:
+                        inside = inside ^ bool(nb % 2)
+                    elif not inside:
+                        kept.append(t)
+            if inside or len(kept) < n:
+                continue
+            prefix = kept[-(n - 1):] if n > 1 else []
+            banned = {kept[i + n - 1] for i in range(len(kept) - n + 1)
+                      if kept[i:i + n - 1] == prefix}
+            if banned:
+                scores[row, list(banned)] = -float("inf")
+        return scores
+
+
 @torch.inference_mode()
 def translate_nllb(model, codec, sentences, src_code, tgt_code, beam=4,
-                   max_len=128, batch_size=16, gen=None):
+                   max_len=128, batch_size=16, gen=None, processors=None):
     """Traduit une liste de phrases (ordre conservé). `gen` : options de
     décodage supplémentaires (no_repeat_ngram_size, repetition_penalty,
-    length_penalty)."""
+    length_penalty). `processors` : LogitsProcessor supplémentaires."""
+    extra = {"logits_processor": LogitsProcessorList(processors)} if processors else {}
     model.eval()
     device = next(model.parameters()).device
     forced = codec.lang_new(tgt_code)
@@ -209,7 +278,7 @@ def translate_nllb(model, codec, sentences, src_code, tgt_code, beam=4,
         outs = model.generate(input_ids=src, attention_mask=(src != PAD).long(),
                              num_beams=beam, max_new_tokens=max_len,
                              forced_bos_token_id=forced, decoder_start_token_id=EOS,
-                             eos_token_id=EOS, pad_token_id=PAD, **(gen or {}))
+                             eos_token_id=EOS, pad_token_id=PAD, **(gen or {}), **extra)
         for i, g in zip(idx, outs.tolist()):
             out[i] = codec.decode(g[1:] if g and g[0] == EOS else g)
     return out

@@ -45,15 +45,15 @@ Les splits garantissent l'absence de chevauchement entre test et entraînement
 ## Avancement
 - [x] Étape 1 : socle (graines, journal, dépendances)
 - [x] Étape 2 : couche données et splits sans chevauchement
-- [ ] Étape 3 : métriques et évaluation
-- [ ] Étape 4 : baseline
-- [ ] Étape 5 : adaptateur POS
+- [x] Étape 3 : métriques et évaluation
+- [x] Étape 4 : baseline
+- [x] Étape 5 : adaptateur POS
 - [ ] Étape 6 : variantes grammaticales
 - [ ] Étape 7 : expériences
 - [ ] Étape 8 : résultats et figures
 - [ ] Étape 9 : site (FastAPI + React)
 
 ## Auteur
-Amadou H, stage RobotsMali, encadrant Yacouba Diarra.
+Amadou H TRAORE, 
 
 Voir le README de chaque dossier pour le détail des modules.

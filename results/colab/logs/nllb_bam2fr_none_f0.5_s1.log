@@ -1,0 +1,22 @@
+20:00:55 | INFO | nllb_bam2fr_none_f0.5_s1 | appareil : cuda | fils : 2
+20:01:02 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+20:01:05 | INFO | train : 18401 paires (5 trop longues écartées) | dev : 999
+20:01:10 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+20:01:44 | INFO |   époque 1 | pas 50/677 | perte 3.331 | 0.7 s/pas | reste ≈ 0.1 h
+20:02:17 | INFO |   époque 1 | pas 100/677 | perte 3.230 | 0.7 s/pas | reste ≈ 0.1 h
+20:02:50 | INFO |   époque 1 | pas 150/677 | perte 3.182 | 0.7 s/pas | reste ≈ 0.1 h
+20:03:23 | INFO |   époque 1 | pas 200/677 | perte 3.141 | 0.7 s/pas | reste ≈ 0.1 h
+20:03:56 | INFO |   époque 1 | pas 250/677 | perte 3.114 | 0.7 s/pas | reste ≈ 0.1 h
+20:04:29 | INFO |   époque 1 | pas 300/677 | perte 3.097 | 0.7 s/pas | reste ≈ 0.1 h
+20:05:02 | INFO |   époque 1 | pas 350/677 | perte 3.084 | 0.7 s/pas | reste ≈ 0.1 h
+20:05:35 | INFO |   époque 1 | pas 400/677 | perte 3.066 | 0.7 s/pas | reste ≈ 0.1 h
+20:06:08 | INFO |   époque 1 | pas 450/677 | perte 3.051 | 0.7 s/pas | reste ≈ 0.0 h
+20:06:41 | INFO |   époque 1 | pas 500/677 | perte 3.040 | 0.7 s/pas | reste ≈ 0.0 h
+20:07:14 | INFO |   époque 1 | pas 550/677 | perte 3.035 | 0.7 s/pas | reste ≈ 0.0 h
+20:07:47 | INFO |   époque 1 | pas 600/677 | perte 3.026 | 0.7 s/pas | reste ≈ 0.0 h
+20:08:19 | INFO |   époque 1 | pas 650/677 | perte 3.015 | 0.7 s/pas | reste ≈ 0.0 h
+20:08:44 | INFO | époque  1 | train 3.011 | dev 1.709 | 8 min
+20:13:36 | INFO | test_in       n=500   chrF++=23.74  BLEU=5.94
+20:13:36 | INFO | test_in_norm  n=500   chrF++=22.72  BLEU=4.31
+20:13:36 | INFO | test_ood      n=500   chrF++=28.32  BLEU=6.09
+20:13:36 | INFO | terminé : entraînement 10 min, évaluation 2 min

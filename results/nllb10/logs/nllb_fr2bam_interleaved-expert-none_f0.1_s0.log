@@ -1,0 +1,14 @@
+16:48:07 | INFO | nllb_fr2bam_interleaved-expert-none_f0.1_s0 | appareil : cpu | fils : 8
+16:48:12 | INFO | vocabulaire : 20028 jetons gardés | paramètres 615 M -> 373 M
+16:48:16 | INFO | train : 3679 paires (2 trop longues écartées) | dev : 1000
+16:48:16 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+17:06:28 | INFO |   époque 1 | pas 50/269 | perte 7.065 | 21.9 s/pas | reste ≈ 1.3 h
+17:26:32 | INFO |   époque 1 | pas 100/269 | perte 5.376 | 23.0 s/pas | reste ≈ 1.1 h
+17:50:14 | INFO |   époque 1 | pas 150/269 | perte 4.563 | 24.8 s/pas | reste ≈ 0.8 h
+18:13:26 | INFO |   époque 1 | pas 200/269 | perte 4.128 | 25.6 s/pas | reste ≈ 0.5 h
+18:35:22 | INFO |   époque 1 | pas 250/269 | perte 3.861 | 25.7 s/pas | reste ≈ 0.1 h
+18:52:24 | INFO | époque  1 | train 3.784 | dev 1.446 | 124 min
+20:51:45 | INFO | test_in       n=500   chrF++=22.55  BLEU=4.94
+20:51:45 | INFO | test_in_norm  n=500   chrF++=22.41  BLEU=4.08
+20:51:45 | INFO | test_ood      n=500   chrF++=29.93  BLEU=8.66
+20:51:45 | INFO | terminé : entraînement 124 min, évaluation 119 min

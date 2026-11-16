@@ -1,0 +1,8 @@
+11:05:34 | INFO | nllb_fr2bam_interleaved-expert-none_f1.0_s0 | fils : 8
+11:05:38 | INFO | construction de la liste de jetons à garder (tous les textes des splits)...
+11:06:47 | INFO | jetons des étiquettes ajoutés pour les sources : ['rules_v1', 'rules_v2', 'bilstm', 'random', 'noise10', 'noise30', 'noise50', 'expert', 'expert_fine']
+11:06:47 | INFO | vocabulaire : 20028 jetons gardés | paramètres 615 M -> 373 M
+11:06:55 | INFO | train : 36796 paires (17 trop longues écartées) | dev : 1000
+11:06:55 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+11:09:32 | INFO | BENCHMARK entraînement : {'s_par_lot': 20.22, 'lots_par_epoque': 2679, 'tokens_cible_par_lot': 753, 'epoque_heures': 15.0, 'ram_pic_Go': 10.4}
+11:11:10 | INFO | BENCHMARK traduction : 6.14 s/phrase -> 3 x 500 phrases ≈ 154 min

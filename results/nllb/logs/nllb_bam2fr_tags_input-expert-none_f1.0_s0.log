@@ -1,0 +1,6 @@
+11:11:18 | INFO | nllb_bam2fr_tags_input-expert-none_f1.0_s0 | fils : 8
+11:11:22 | INFO | vocabulaire : 20028 jetons gardés | paramètres 615 M -> 373 M
+11:11:30 | INFO | train : 36796 paires (17 trop longues écartées) | dev : 1000
+11:11:30 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M
+11:14:14 | INFO | BENCHMARK entraînement : {'s_par_lot': 20.57, 'lots_par_epoque': 2679, 'tokens_cible_par_lot': 379, 'epoque_heures': 15.3, 'ram_pic_Go': 9.1}
+11:15:15 | INFO | BENCHMARK traduction : 3.84 s/phrase -> 3 x 500 phrases ≈ 96 min

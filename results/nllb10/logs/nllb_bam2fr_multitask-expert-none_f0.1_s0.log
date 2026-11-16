@@ -1,0 +1,5 @@
+09:05:03 | INFO | nllb_bam2fr_multitask-expert-none_f0.1_s0 | appareil : cpu | fils : 8
+09:05:07 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+09:05:11 | INFO | multitask : tête sur le encodeur, 11 étiquettes, poids 0.3
+09:05:11 | INFO | train : 3678 paires (3 trop longues écartées) | dev : 999
+09:05:11 | INFO | gel : none | embeddings entraînés : False | entraînable 353 M / 373 M

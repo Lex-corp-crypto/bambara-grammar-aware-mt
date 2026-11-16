@@ -22,34 +22,73 @@ from src.training.trainer import make_batches
 
 
 def collate_nllb(pairs, device):
-    """pairs : [(ids source, ids cible)], cible = [code_langue] jetons [</s>].
-    Entrée du décodeur = </s> + cible décalée (comme dans Hugging Face)."""
+    """pairs : [(ids source, ids cible)] ou [(ids source, ids cible, (côté, étiquettes))],
+    cible = [code_langue] jetons [</s>]. Entrée du décodeur = </s> + cible décalée.
+    Avec le 3e élément (multitâche), le lot a une 5e partie : les étiquettes de sous-mots,
+    côté « dec » (alignées sur la cible) ou « enc » (alignées sur la source)."""
     n = len(pairs)
-    ls, lt = max(len(s) for s, _ in pairs), max(len(t) for _, t in pairs)
+    ls, lt = max(len(p[0]) for p in pairs), max(len(p[1]) for p in pairs)
     src = torch.full((n, ls), PAD, dtype=torch.long)
     dec_in = torch.full((n, lt), PAD, dtype=torch.long)
     labels = torch.full((n, lt), -100, dtype=torch.long)
-    for r, (s, t) in enumerate(pairs):
+    for r, p in enumerate(pairs):
+        s, t = p[0], p[1]
         src[r, :len(s)] = torch.tensor(s)
         dec_in[r, 0] = EOS
         if len(t) > 1:
             dec_in[r, 1:len(t)] = torch.tensor(t[:-1])
         labels[r, :len(t)] = torch.tensor(t)
-    return src.to(device), (src != PAD).long().to(device), dec_in.to(device), labels.to(device)
+    batch = (src.to(device), (src != PAD).long().to(device), dec_in.to(device), labels.to(device))
+    if len(pairs[0]) == 3:
+        side = pairs[0][2][0]
+        width = lt if side == "dec" else ls
+        tl = torch.full((n, width), -100, dtype=torch.long)
+        for r, p in enumerate(pairs):
+            tl[r, :len(p[2][1])] = torch.tensor(p[2][1])
+        batch += (tl.to(device),)
+    return batch
 
 
-def ce_sum(model, batch, label_smoothing=0.0):
-    src, mask, dec_in, labels = batch
-    logits = model(input_ids=src, attention_mask=mask, decoder_input_ids=dec_in).logits
-    return F.cross_entropy(logits.reshape(-1, logits.size(-1)), labels.reshape(-1),
-                           ignore_index=-100, label_smoothing=label_smoothing,
-                           reduction="sum")
+def ce_sum(model, batch, label_smoothing=0.0, aux=0.0):
+    """Somme de l'entropie croisée de traduction (+ aux x celle de la tête d'étiquettes
+    si le lot en contient et si aux > 0). La perte de validation n'utilise jamais aux."""
+    src, mask, dec_in, labels = batch[:4]
+    want = len(batch) == 5 and aux > 0
+    out = model(input_ids=src, attention_mask=mask, decoder_input_ids=dec_in,
+                output_hidden_states=want and model.tag_side == "dec")
+    logits = out.logits
+    loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), labels.reshape(-1),
+                           ignore_index=-100, label_smoothing=label_smoothing, reduction="sum")
+    if want:
+        h = out.decoder_hidden_states[-1] if model.tag_side == "dec" else out.encoder_last_hidden_state
+        tl = batch[4]
+        loss = loss + aux * F.cross_entropy(model.tag_head(h).reshape(-1, model.tag_head.out_features),
+                                            tl.reshape(-1), ignore_index=-100, reduction="sum")
+    return loss
+
+
+@torch.no_grad()
+def tag_head_accuracy(model, pairs, max_tokens, device):
+    """Précision de la tête d'étiquettes (sous-mots étiquetés), avec la cible fournie."""
+    model.eval()
+    lengths = [max(len(p[0]), len(p[1])) for p in pairs]
+    ok = n = 0
+    for b in make_batches(lengths, max_tokens):
+        src, mask, dec_in, labels, tl = collate_nllb([pairs[i] for i in b], device)
+        out = model(input_ids=src, attention_mask=mask, decoder_input_ids=dec_in,
+                    output_hidden_states=model.tag_side == "dec")
+        h = out.decoder_hidden_states[-1] if model.tag_side == "dec" else out.encoder_last_hidden_state
+        pred = model.tag_head(h).argmax(-1)
+        m = tl != -100
+        ok += int((pred[m] == tl[m]).sum())
+        n += int(m.sum())
+    return ok / max(n, 1)
 
 
 @torch.no_grad()
 def dev_loss_nllb(model, pairs, max_tokens, device):
     model.eval()
-    lengths = [max(len(s), len(t)) for s, t in pairs]
+    lengths = [max(len(p[0]), len(p[1])) for p in pairs]
     total, count = 0.0, 0
     for b in make_batches(lengths, max_tokens):
         batch = collate_nllb([pairs[i] for i in b], device)
@@ -84,8 +123,9 @@ def fit_nllb(model, train_pairs, dev_pairs, t, seed, logger, device, ckpt_dir,
     last, best_path = ckpt_dir / "last.pt", ckpt_dir / "best.pt"
     params = [p for _, p in _trainable(model)]
     opt = make_optimizer(params, t)
-    lengths = [max(len(s), len(tg)) for s, tg in train_pairs]
+    lengths = [max(len(p[0]), len(p[1])) for p in train_pairs]
     accum, epochs = t["accum"], t["epochs"]
+    aux = t.get("aux_weight", 0.0)
     n_groups = math.ceil(len(make_batches(lengths, t["max_tokens"], random.Random(0))) / accum)
     total_steps, warm = n_groups * epochs, t["warmup_steps"]
     sched = torch.optim.lr_scheduler.LambdaLR(
@@ -128,7 +168,7 @@ def fit_nllb(model, train_pairs, dev_pairs, t, seed, logger, device, ckpt_dir,
             ntok = sum(int((d[3] != -100).sum()) for d in data)
             tot = 0.0
             for d in data:
-                l = ce_sum(model, d, t["label_smoothing"])
+                l = ce_sum(model, d, t["label_smoothing"], aux)
                 (l / ntok).backward()
                 tot += l.item()
             torch.nn.utils.clip_grad_norm_(params, t["grad_clip"])
@@ -186,14 +226,14 @@ def benchmark_nllb(model, train_pairs, t, device, frozen=(), n=6, seed=0):
     import resource
     params = [p for _, p in _trainable(model)]
     opt = make_optimizer(params, t)
-    lengths = [max(len(s), len(tg)) for s, tg in train_pairs]
+    lengths = [max(len(p[0]), len(p[1])) for p in train_pairs]
     batches = make_batches(lengths, t["max_tokens"], random.Random(seed))
     _set_modes(model, frozen)
     times, toks = [], []
     for k, b in enumerate(batches[:n + 2]):
         batch = collate_nllb([train_pairs[i] for i in b], device)
         t1 = time.monotonic()
-        l = ce_sum(model, batch, t["label_smoothing"])
+        l = ce_sum(model, batch, t["label_smoothing"], t.get("aux_weight", 0.0))
         (l / max(int((batch[3] != -100).sum()), 1)).backward()
         torch.nn.utils.clip_grad_norm_(params, t["grad_clip"])
         opt.step()

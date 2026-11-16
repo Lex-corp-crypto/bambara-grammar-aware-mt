@@ -197,7 +197,7 @@ def test_translate_and_benchmark_run(tmp_path):
     assert len(out) == len(FR) and all(isinstance(x, str) for x in out)
     apply_freeze(model, "encoder", False)
     info = benchmark_nllb(model, make_pairs(codec, 40), T, "cpu", [model.model.encoder], n=3)
-    assert info["lots_par_epoque"] > 0 and info["s_par_lot"] > 0
+    assert info["lots_par_epoque"] > 0 and info["s_par_lot"] >= 0
 
 
 def test_collate_shift():

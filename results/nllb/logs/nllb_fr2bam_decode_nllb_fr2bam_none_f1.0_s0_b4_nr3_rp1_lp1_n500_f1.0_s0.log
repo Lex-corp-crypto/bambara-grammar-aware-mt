@@ -1,0 +1,9 @@
+04:02:02 | INFO | nllb_fr2bam_decode_nllb_fr2bam_none_f1.0_s0_b4_nr3_rp1_lp1_n500_f1.0_s0 | fils : 4
+04:02:07 | INFO | vocabulaire : 20012 jetons gardés | paramètres 615 M -> 373 M
+04:02:10 | INFO | train : 36799 paires (14 trop longues écartées) | dev : 999
+04:02:10 | INFO | gel : encoder | embeddings entraînés : False | entraînable 202 M / 373 M
+04:02:13 | INFO | poids rechargés : 508 tenseurs depuis results/nllb/weights/nllb_fr2bam_none_f1.0_s0.pt
+04:41:30 | INFO | test_in       n=500   chrF++=26.33  BLEU=7.77
+04:41:30 | INFO | test_in_norm  n=500   chrF++=26.11  BLEU=7.16
+04:41:30 | INFO | test_ood      n=500   chrF++=31.65  BLEU=9.23
+04:41:30 | INFO | terminé : entraînement 0 min, évaluation 39 min

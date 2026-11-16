@@ -58,7 +58,11 @@ def read_splits(splits_dir):
     for name in SPLITS:
         p = Path(splits_dir) / f"{name}.jsonl"
         if p.exists():
-            rows += [json.loads(l) for l in open(p, encoding="utf-8")]
+            part = [json.loads(l) for l in open(p, encoding="utf-8")]
+            rows += part
+            if name == "test_in":      # test_in_norm (minuscules, sans ponctuation) a aussi besoin d'étiquettes
+                from src.evaluation.normalize import make_normalized_testset
+                rows += make_normalized_testset(part)
     return rows
 
 
