@@ -1,0 +1,46 @@
+groupe,contraste,jeu,n_blocs,moyenne,ic_bas,ic_haut,net
+5 époques,expert − baseline,test_in,15,0.256,-0.010,0.522,0
+5 époques,expert − baseline,test_in_norm,15,0.569,0.404,0.735,1
+5 époques,expert − baseline,test_ood,15,0.486,0.220,0.752,1
+5 époques,aléatoire − baseline,test_in,5,0.034,-0.351,0.419,0
+5 époques,aléatoire − baseline,test_in_norm,5,-0.020,-0.334,0.294,0
+5 époques,aléatoire − baseline,test_ood,5,-0.406,-1.177,0.365,0
+5 époques,constante − baseline,test_in,5,0.526,-0.129,1.181,0
+5 époques,constante − baseline,test_in_norm,5,0.590,0.030,1.150,1
+5 époques,constante − baseline,test_ood,5,0.700,-0.242,1.642,0
+5 époques,hachage − baseline,test_in,5,0.058,-0.447,0.563,0
+5 époques,hachage − baseline,test_in_norm,5,0.124,-0.111,0.359,0
+5 époques,hachage − baseline,test_ood,5,0.424,-0.339,1.187,0
+5 époques,règles v1 (65 %) − baseline,test_in,5,0.392,0.088,0.696,1
+5 époques,règles v1 (65 %) − baseline,test_in_norm,5,0.436,0.189,0.683,1
+5 époques,règles v1 (65 %) − baseline,test_ood,5,0.592,0.139,1.045,1
+5 époques,bruit 30 (50 %) − baseline,test_in,5,0.464,-0.045,0.973,0
+5 époques,bruit 30 (50 %) − baseline,test_in_norm,5,0.506,0.134,0.878,1
+5 époques,bruit 30 (50 %) − baseline,test_ood,5,0.254,-0.058,0.566,0
+5 époques,expert − aléatoire,test_in,5,0.244,-0.342,0.830,0
+5 époques,expert − aléatoire,test_in_norm,5,0.416,-0.073,0.905,0
+5 époques,expert − aléatoire,test_ood,5,0.894,0.245,1.543,1
+5 époques,expert − constante,test_in,5,-0.218,-0.475,0.039,0
+5 époques,expert − constante,test_in_norm,5,0.230,-0.159,0.619,0
+5 époques,expert − constante,test_ood,5,0.068,-0.580,0.716,0
+5 époques,expert − hachage,test_in,5,0.250,0.023,0.477,1
+5 époques,expert − hachage,test_in_norm,5,0.696,0.566,0.826,1
+5 époques,expert − hachage,test_ood,5,0.344,-0.087,0.775,0
+5 époques,expert − règles v1,test_in,5,-0.210,-0.388,-0.032,1
+5 époques,expert − règles v1,test_in_norm,5,0.056,-0.331,0.443,0
+5 époques,expert − règles v1,test_ood,5,-0.390,-1.009,0.229,0
+5 époques,expert − bruit 30,test_in,5,-0.282,-0.551,-0.013,1
+5 époques,expert − bruit 30,test_in_norm,5,-0.014,-0.420,0.392,0
+5 époques,expert − bruit 30,test_ood,5,-0.052,-0.402,0.298,0
+5 époques,constante − hachage,test_in,5,0.468,0.084,0.852,1
+5 époques,constante − hachage,test_in_norm,5,0.466,0.012,0.920,1
+5 époques,constante − hachage,test_ood,5,0.276,-0.162,0.714,0
+1 époque,expert − baseline,test_in,5,-0.918,-1.444,-0.392,1
+1 époque,expert − baseline,test_in_norm,5,-0.682,-1.282,-0.082,1
+1 époque,expert − baseline,test_ood,5,-1.548,-1.652,-1.444,1
+1 époque,aléatoire − baseline,test_in,4,-1.585,-1.858,-1.312,1
+1 époque,aléatoire − baseline,test_in_norm,4,-1.367,-1.765,-0.970,1
+1 époque,aléatoire − baseline,test_ood,4,-1.917,-2.652,-1.183,1
+1 époque,expert − aléatoire,test_in,4,0.592,-0.192,1.377,0
+1 époque,expert − aléatoire,test_in_norm,4,0.680,0.219,1.141,1
+1 époque,expert − aléatoire,test_ood,4,0.380,-0.295,1.055,0
