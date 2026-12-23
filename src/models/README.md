@@ -1,8 +1,13 @@
 # src/models
 
+Définition des architectures de traduction automatique et des codecs de tokenisation.
+
+## Fichiers
 | Fichier | Rôle |
 |---|---|
-| `baseline_mt.py` | Modèles de traduction sans grammaire : petit Marian (depuis zéro) et NLLB-200 600M |
-| `multitask_mt.py` | Même modèle + tête de prédiction des tags de chaque mot bambara |
+| `baseline_mt.py` | Petit Transformer (`MarianMTModel`, entraîné depuis zéro) avec tokeniseur `SentencePiece` partagé (`SPTokenizer`, `train_tokenizer`, `build_model`, `translate`). |
+| `nllb.py` | Adaptation de **NLLB-200 distilled 600M** pour CPU/GPU : `NllbCodec` (encodage avec ou sans étiquettes alignées par offsets), réduction chirurgicale du vocabulaire (`build_keep_ids`, `trim_vocab`, ~256k → ~20k jetons), gel sélectif (`apply_freeze`), sauvegarde/reprise des seuls tenseurs entraînables (`save_trainable`, `load_trainable`), décodage `TagAwareNoRepeat` et `translate_nllb`. |
+| `multitask_mt.py` | Stub initial ; l'entraînement multitâche NLLB (tête auxiliaire de prédiction de tags par sous-mot) est intégré dans `src/training/nllb_trainer.py` et `src/training/train_nllb.py`. |
 
-NLLB-200 : licence CC-BY-NC-4.0, usage non commercial.
+## Licence
+Le modèle de base `facebook/nllb-200-distilled-600M` est soumis à la licence **CC-BY-NC-4.0** (usage académique et non commercial uniquement).

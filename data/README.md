@@ -1,18 +1,19 @@
 # data
 
-Les données ne sont **jamais poussées sur GitHub** (voir `.gitignore`).
-Recréer les sous-dossiers en local : `mkdir -p data/{raw,processed,splits,evaluation}`.
+Les données brutes, splits et annotations dérivées de CorBaMa ne sont **jamais poussées sur GitHub** (voir `.gitignore`).
 
+## Structure locale
 | Sous-dossier | Contenu |
 |---|---|
-| `raw/` | Données téléchargées telles quelles (Bayelemabaga, jeli-asr, ...) |
-| `processed/` | Paires nettoyées et tokenisées, tags appariés |
-| `splits/` | Indices train / dev / test et sous-échantillons (10, 25, 50, 100 %) |
-| `evaluation/` | Jeu de test ciblé (négation, postpositions, pluriel, `ye`) |
+| `raw/` | Données téléchargées telles quelles (Bayelemabaga, jeli-asr) |
+| `processed/` | Vocabulaire réduit NLLB (`nllb_vocab/keep_ids.json`), tokeniseur SentencePiece baseline |
+| `splits/` | Jeux disjoints (`train_bay.jsonl`, `train_jeli.jsonl`, `dev.jsonl`, `test_in.jsonl`, `test_ood.jsonl`, `report.json`) |
+| `tags/` | Étiquettes POS par phrase (`rules_v1`, `rules_v2`, `bilstm`, `expert`, `expert_fine`, `noise*`, `random`, `const`, `hashw`) |
+| `evaluation/` | Jeux ciblés pour l'analyse grammaticale (`candidats_cibles*.csv`, `verif_etiquettes*.csv`) |
 
-## Sources et droits (à tenir à jour)
-| Source | Licence | Usage ici |
+## Sources et licences
+| Source | Licence | Usage |
 |---|---|---|
-| Bayelemabaga | CC-BY-SA-4.0 | Corpus parallèle principal |
-| jeli-asr (RobotsMali) | CC BY 4.0 | Corpus parallèle oral, test de changement de domaine |
-| CorBaMa | Pas de droit de partage | Local uniquement, jamais poussé |
+| **Bayelemabaga** | CC-BY-SA-4.0 | Corpus parallèle écrit principal |
+| **jeli-asr (RobotsMali)** | CC BY 4.0 | Corpus oral pour l'évaluation hors-domaine (`test_ood`) |
+| **CorBaMa** | Pas de redistribution | Local uniquement (entraînement du tagger `expert` et évaluation de précision) |

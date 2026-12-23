@@ -1,10 +1,10 @@
 # experiments
 
-Un dossier par question de recherche. Chacun lit `configs/experiments.yaml` et écrit dans `results/`.
+Organisation conceptuelle des axes expérimentaux du mémoire. Les exécutions effectives sont lancées via `src/training/train_nllb.py` / `run_queue.py` et stockées dans `results/`.
 
-| Dossier | Question |
+| Axe | Question étudiée |
 |---|---|
-| `data_scaling/` | L'aide grammaticale compte-t-elle davantage quand les données sont rares (10 / 25 / 50 / 100 %) ? |
-| `tagset_comparison/` | 11 ou 24 étiquettes : la finesse du jeu change-t-elle le résultat ? |
-| `tag_noise/` | À partir de quel taux d'erreur les tags deviennent-ils nuisibles ? |
-| `domain_generalization/` | Le gain tient-il sur un autre domaine (oral, jeli-asr) ? |
+| `data_scaling/` | Impact de la fraction d'entraînement (`10 %`, `25 %`, `50 %`, `100 %`) sur la baseline et les variantes |
+| `tagset_comparison/` | Comparaison du jeu à 11 étiquettes (`expert`) contre 24 étiquettes (`expert_fine`) |
+| `tag_noise/` | Courbe dose-réponse selon la qualité des étiquettes (`expert`, `bilstm`, `rules_v1/v2`, `noise10/30/50`, `random`) et contrôles sans grammaire (`const`, `hashw`) |
+| `domain_generalization/` | Généralisation de l'écrit (`test_in`, `test_in_norm`) vers l'oral (`test_ood` / `jeli-asr`) |
