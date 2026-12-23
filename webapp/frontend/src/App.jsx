@@ -19,19 +19,19 @@ const FALLBACK_INFO = {
   figures: [
     {
       id: "fig1",
-      file: "/figures/fig1_foret.png",
+      file: "/figures/fig1_foret.svg",
       title: "Écarts appariés par blocs (chrF++)",
       caption: "Synthèse des intervalles de confiance à 95 % entre variantes et référence sur les blocs expérimentaux.",
     },
     {
       id: "fig2",
-      file: "/figures/fig2_duree.png",
+      file: "/figures/fig2_duree.svg",
       title: "Coût du format selon la durée d'entraînement",
       caption: "Comparaison de l'impact des formats d'étiquettes intercalées entre 1 et 5 époques.",
     },
     {
       id: "fig3",
-      file: "/figures/fig3_dose_reponse.png",
+      file: "/figures/fig3_dose_reponse.svg",
       title: "Courbe dose-réponse de la qualité des étiquettes",
       caption: "Évolution du score chrF++ des étiquettes expertes (CorBaMa) aux étiquettes bruitées et contrôles triviaux.",
     },

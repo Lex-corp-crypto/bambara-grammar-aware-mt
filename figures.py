@@ -62,73 +62,118 @@ def resume(d):
 
 def sauver(fig, nom):
     Path("figures").mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
-        fig.savefig(f"figures/{nom}.{ext}", dpi=200, bbox_inches="tight")
+    for ext in ("png", "pdf", "svg"):
+        kw = {"bbox_inches": "tight", "facecolor": "white"}
+        if ext == "png":
+            kw["dpi"] = 400
+        fig.savefig(f"figures/{nom}.{ext}", **kw)
     plt.close(fig)
-    print("écrit figures/" + nom + ".png / .pdf")
+    print("écrit figures/" + nom + ".png / .pdf / .svg")
 
 
-plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+plt.rcParams.update({
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+    "font.size": 11,
+    "axes.titlesize": 11.5,
+    "axes.titleweight": "bold",
+    "axes.labelsize": 10.5,
+    "xtick.labelsize": 9.5,
+    "ytick.labelsize": 10,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.linewidth": 0.9,
+})
 D5, D1 = lire(F5), lire(F1)
+LBL_BG = {"boxstyle": "round,pad=0.18", "fc": "white", "ec": "none", "alpha": 0.9}
 
 # ---------- figure 1 : forêt
 VAR = ["expert", "random", "const", "hashw", "rules_v1", "noise30"]
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), sharey=True)
-for ax, (jeu, titre) in zip(axes, SETS):
+ns_by_var = {v: {len(ecarts(D5, v, j)) for j, _ in SETS} for v in VAR}
+same_n = all(len(s) == 1 for s in ns_by_var.values())
+fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.6), sharey=True)
+for idx, (ax, (jeu, titre)) in enumerate(zip(axes, SETS)):
+    ax.grid(axis="x", color="#E6E6E6", lw=0.7, zorder=0)
+    ax.axvline(0, color="#222222", lw=1.0, zorder=1)
     for i, v in enumerate(VAR):
         d = ecarts(D5, v, jeu); r = resume(d)
         if not r:
             continue
         m, ic, n = r
         y = len(VAR) - 1 - i
-        ax.plot(d, [y] * len(d), "o", color=COUL[v], alpha=.35, ms=4)
-        ax.errorbar(m, y, xerr=ic, fmt="D", color=COUL[v], capsize=3, ms=7)
-        ax.text(1.02, y, f"n={n}", va="center", fontsize=8, color="gray", transform=ax.get_yaxis_transform(), clip_on=False)
-    ax.axvline(0, color="k", lw=.8)
-    ax.set_title(titre); ax.set_xlim(-2.2, 2.6); ax.set_xlabel("écart à la baseline (chrF++)")
-axes[0].set_yticks(range(len(VAR))); axes[0].set_yticklabels([NOM[v] for v in reversed(VAR)])
-fig.suptitle("Écart à la baseline par bloc de graine (5 époques, 10 %, fr→bam) : losange = moyenne et IC 95 %, points = blocs", fontsize=10, y=1.06)
-plt.subplots_adjust(wspace=.28)
+        ax.plot(d, [y] * len(d), "o", color=COUL[v], alpha=.42, ms=4.5, zorder=2)
+        ax.errorbar(m, y, xerr=ic, fmt="D", color=COUL[v], capsize=3.5, elinewidth=1.8, capthick=1.3, ms=7.2, zorder=3)
+        if not same_n or idx == len(SETS) - 1:
+            ax.text(1.03, y, f"n={n}", va="center", fontsize=9, color="#444444",
+                    transform=ax.get_yaxis_transform(), clip_on=False)
+    ax.set_title(titre, pad=8)
+    ax.set_xlim(-2.1, 2.4)
+axes[0].set_yticks(range(len(VAR)))
+axes[0].set_yticklabels([NOM[v] for v in reversed(VAR)])
+fig.supxlabel("écart à la baseline (chrF++)", fontsize=10.5, y=-0.03)
+fig.suptitle("Écart à la baseline par bloc de graine (5 époques, 10 %, fr→bam) : losange = moyenne et IC 95 %, points = blocs",
+             fontsize=10.8, fontweight="bold", y=1.04)
+plt.subplots_adjust(wspace=.12 if same_n else .32)
 sauver(fig, "fig1_foret")
 
 # ---------- figure 2 : durée d'entraînement
 if D1:
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.6), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(8.8, 3.5), sharey=True)
+    X_POS = {("expert", 0): 0.0, ("expert", 1): 1.15, ("random", 0): 2.85, ("random", 1): 4.0}
     for ax, (jeu, titre) in zip(axes, SETS):
-        for j, v in enumerate(("expert", "random")):
+        ax.grid(axis="y", color="#E6E6E6", lw=0.7, zorder=0)
+        ax.axhline(0, color="#222222", lw=1.0, zorder=1)
+        for v in ("expert", "random"):
             for k, (dat, lab) in enumerate(((D1, "1 époque"), (D5, "5 époques"))):
                 d = ecarts(dat, v, jeu); r = resume(d)
                 if not r:
                     continue
-                x = j * 3 + k
-                ax.plot([x] * len(d), d, "o", color=COUL[v], alpha=.3, ms=4)
-                ax.errorbar(x, r[0], yerr=r[1], fmt="D", color=COUL[v], capsize=3, ms=7, mfc=COUL[v] if k else "white")
-        ax.axhline(0, color="k", lw=.8)
-        ax.set_xticks([0, 1, 3, 4]); ax.set_xticklabels(["expert\n1 ép.", "expert\n5 ép.", "aléatoire\n1 ép.", "aléatoire\n5 ép."], fontsize=8)
-        ax.set_title(titre)
+                x = X_POS[(v, k)]
+                ax.plot([x] * len(d), d, "o", color=COUL[v], alpha=.38, ms=4.5, zorder=2)
+                ax.errorbar(x, r[0], yerr=r[1], fmt="D", color=COUL[v], capsize=3.5, elinewidth=1.8, capthick=1.3,
+                            ms=7.2, mfc=COUL[v] if k else "white", mew=1.5, zorder=3)
+        ax.set_xticks([0.0, 1.15, 2.85, 4.0])
+        ax.set_xticklabels(["expert\n1 ép.", "expert\n5 ép.", "aléat.\n1 ép.", "aléat.\n5 ép."], fontsize=8.8)
+        ax.set_xlim(-0.65, 4.65)
+        ax.set_title(titre, pad=8)
     axes[0].set_ylabel("écart à la baseline (chrF++)")
-    fig.suptitle("Le coût du format intercalé s'efface avec la durée d'entraînement (blocs de graine, IC 95 %)", fontsize=10, y=1.04)
+    fig.suptitle("Le coût du format intercalé s'efface avec la durée d'entraînement (blocs de graine, IC 95 %)",
+                 fontsize=10.8, fontweight="bold", y=1.04)
+    plt.subplots_adjust(wspace=.12)
     sauver(fig, "fig2_duree")
 else:
     print("fig2 non produite : results/nllb_ep1_blocs/runs.jsonl absent")
 
 # ---------- figure 3 : dose-réponse
 ACCORD = {"random": 9.0, "noise30": 49.9, "rules_v1": 65.2, "expert": 100.0}
-fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), sharey=True)
+OFF3 = {
+    "random": (7, -6, "left"),
+    "noise30": (-7, -14, "right"),
+    "rules_v1": (7, 10, "left"),
+    "expert": (-7, -14, "right"),
+}
+fig, axes = plt.subplots(1, 3, figsize=(8.8, 3.6), sharey=True)
 for ax, (jeu, titre) in zip(axes, SETS):
-    for v, x in ACCORD.items():
-        r = resume(ecarts(D5, v, jeu))
-        if r:
-            ax.errorbar(x, r[0], yerr=r[1], fmt="D", color=COUL[v], capsize=3, ms=7)
-            dy = {"expert": -22, "rules_v1": 14, "noise30": -22, "random": 14}[v]
-            ax.annotate(NOM[v].split(" (")[0], (x, r[0]), textcoords="offset points", xytext=(0, dy), ha="center", fontsize=8)
+    ax.grid(True, color="#ECECEC", lw=0.6, zorder=0)
+    ax.axhline(0, color="#222222", lw=1.0, zorder=1)
     for v, ls in (("const", "--"), ("hashw", ":")):
         r = resume(ecarts(D5, v, jeu))
         if r:
-            ax.axhline(r[0], color=COUL[v], ls=ls, lw=1.4, label=NOM[v])
-    ax.axhline(0, color="k", lw=.8); ax.set_title(titre); ax.set_xlabel("accord des étiquettes avec expert (%)")
+            ax.axhline(r[0], color=COUL[v], ls=ls, lw=1.6, label=NOM[v], zorder=2)
+    for v, x in ACCORD.items():
+        r = resume(ecarts(D5, v, jeu))
+        if r:
+            ax.errorbar(x, r[0], yerr=r[1], fmt="D", color=COUL[v], capsize=3.5, elinewidth=1.8, capthick=1.3, ms=7.2, zorder=3)
+            dx, dy, ha = OFF3[v]
+            ax.annotate(NOM[v].split(" (")[0], (x, r[0]), textcoords="offset points", xytext=(dx, dy),
+                        ha=ha, va="center", fontsize=8.8, bbox=LBL_BG, zorder=4)
+    ax.set_xlim(-2, 110)
+    ax.set_title(titre, pad=8)
 axes[0].set_ylabel("écart à la baseline (chrF++)")
+fig.supxlabel("accord des étiquettes avec expert (%)", fontsize=10.5, y=-0.03)
 if axes[0].get_legend_handles_labels()[0]:
-    axes[0].legend(fontsize=8, loc="lower right")
-fig.suptitle("Gain selon la qualité des étiquettes : pas de courbe dose-réponse (blocs de graine, IC 95 %)", fontsize=10, y=1.04)
+    axes[0].legend(fontsize=8.5, loc="lower right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#DDDDDD")
+fig.suptitle("Gain selon la qualité des étiquettes : pas de courbe dose-réponse (blocs de graine, IC 95 %)",
+             fontsize=10.8, fontweight="bold", y=1.04)
+plt.subplots_adjust(wspace=.12)
 sauver(fig, "fig3_dose_reponse")
