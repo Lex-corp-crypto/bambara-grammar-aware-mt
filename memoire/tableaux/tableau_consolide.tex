@@ -1,0 +1,32 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{iftex}
+\ifpdftex% chktex 1
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{booktabs}
+\begin{document}
+\begin{tabular}{llrccc}
+\toprule
+Régime & Contraste (A $-$ B) & $n$ & test\_in & test\_in norm. & test\_ood \\
+\midrule
+5 époques & expert $-$ baseline & 15 & $+$0.26 [$-$0.01\,;\,$+$0.52] & \textbf{\boldmath$+$0.57 [$+$0.40\,;\,$+$0.74]} & \textbf{\boldmath$+$0.49 [$+$0.22\,;\,$+$0.75]} \\
+ & aléatoire $-$ baseline & 5 & $+$0.03 [$-$0.35\,;\,$+$0.42] & $-$0.02 [$-$0.33\,;\,$+$0.29] & $-$0.41 [$-$1.18\,;\,$+$0.36] \\
+ & constante $-$ baseline & 5 & $+$0.53 [$-$0.13\,;\,$+$1.18] & \textbf{\boldmath$+$0.59 [$+$0.03\,;\,$+$1.15]} & $+$0.70 [$-$0.24\,;\,$+$1.64] \\
+ & hachage $-$ baseline & 5 & $+$0.06 [$-$0.45\,;\,$+$0.56] & $+$0.12 [$-$0.11\,;\,$+$0.36] & $+$0.42 [$-$0.34\,;\,$+$1.19] \\
+ & règles v1 (65 \%) $-$ baseline & 5 & \textbf{\boldmath$+$0.39 [$+$0.09\,;\,$+$0.70]} & \textbf{\boldmath$+$0.44 [$+$0.19\,;\,$+$0.68]} & \textbf{\boldmath$+$0.59 [$+$0.14\,;\,$+$1.04]} \\
+ & bruit 30 (50 \%) $-$ baseline & 5 & $+$0.46 [$-$0.04\,;\,$+$0.97] & \textbf{\boldmath$+$0.51 [$+$0.13\,;\,$+$0.88]} & $+$0.25 [$-$0.06\,;\,$+$0.57] \\
+ & expert $-$ aléatoire & 5 & $+$0.24 [$-$0.34\,;\,$+$0.83] & $+$0.42 [$-$0.07\,;\,$+$0.91] & \textbf{\boldmath$+$0.89 [$+$0.24\,;\,$+$1.54]} \\
+ & expert $-$ constante & 5 & $-$0.22 [$-$0.47\,;\,$+$0.04] & $+$0.23 [$-$0.16\,;\,$+$0.62] & $+$0.07 [$-$0.58\,;\,$+$0.72] \\
+ & expert $-$ hachage & 5 & \textbf{\boldmath$+$0.25 [$+$0.02\,;\,$+$0.48]} & \textbf{\boldmath$+$0.70 [$+$0.57\,;\,$+$0.83]} & $+$0.34 [$-$0.09\,;\,$+$0.77] \\
+ & expert $-$ règles v1 & 5 & \textbf{\boldmath$-$0.21 [$-$0.39\,;\,$-$0.03]} & $+$0.06 [$-$0.33\,;\,$+$0.44] & $-$0.39 [$-$1.01\,;\,$+$0.23] \\
+ & expert $-$ bruit 30 & 5 & \textbf{\boldmath$-$0.28 [$-$0.55\,;\,$-$0.01]} & $-$0.01 [$-$0.42\,;\,$+$0.39] & $-$0.05 [$-$0.40\,;\,$+$0.30] \\
+ & constante $-$ hachage & 5 & \textbf{\boldmath$+$0.47 [$+$0.08\,;\,$+$0.85]} & \textbf{\boldmath$+$0.47 [$+$0.01\,;\,$+$0.92]} & $+$0.28 [$-$0.16\,;\,$+$0.71] \\
+\midrule
+1 époque & expert $-$ baseline & 5 & \textbf{\boldmath$-$0.92 [$-$1.44\,;\,$-$0.39]} & \textbf{\boldmath$-$0.68 [$-$1.28\,;\,$-$0.08]} & \textbf{\boldmath$-$1.55 [$-$1.65\,;\,$-$1.44]} \\
+ & aléatoire $-$ baseline & 4 & \textbf{\boldmath$-$1.58 [$-$1.86\,;\,$-$1.31]} & \textbf{\boldmath$-$1.37 [$-$1.76\,;\,$-$0.97]} & \textbf{\boldmath$-$1.92 [$-$2.65\,;\,$-$1.18]} \\
+ & expert $-$ aléatoire & 4 & $+$0.59 [$-$0.19\,;\,$+$1.38] & \textbf{\boldmath$+$0.68 [$+$0.22\,;\,$+$1.14]} & $+$0.38 [$-$0.29\,;\,$+$1.05] \\
+\bottomrule
+\end{tabular}
+\end{document}

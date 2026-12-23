@@ -72,8 +72,21 @@ for grp, lab, out in rows:
     tex.append((grp, lab, n0, [(None if o is None else o) for o in out]))
 open("tableaux/tableau_consolide.txt", "w", encoding="utf-8").write("\n".join(txt) + "\n* = IC 95 % (t, df=n-1) exclut 0\n")
 open("tableaux/tableau_consolide.csv", "w", encoding="utf-8").write("\n".join(csv) + "\n")
-L = [r"\begin{tabular}{llr" + "c" * 3 + "}", r"\toprule",
-     r"Régime & Contraste (A $-$ B) & $n$ & " + " & ".join(t for _, t in SETS) + r" \\", r"\midrule"]
+L = [
+    r"\documentclass[border=6pt]{standalone}",
+    r"\usepackage{iftex}",
+    r"\ifpdftex",
+    r"  \usepackage[utf8]{inputenc}",
+    r"  \usepackage[T1]{fontenc}",
+    r"  \usepackage{lmodern}",
+    r"\fi",
+    r"\usepackage{booktabs}",
+    r"\begin{document}",
+    r"\begin{tabular}{llr" + "c" * 3 + "}",
+    r"\toprule",
+    r"Régime & Contraste (A $-$ B) & $n$ & " + " & ".join(t for _, t in SETS) + r" \\",
+    r"\midrule",
+]
 last = None
 for grp, lab, n0, outs in tex:
     if last and grp != last: L.append(r"\midrule")
@@ -82,9 +95,9 @@ for grp, lab, n0, outs in tex:
         if o is None: cs.append("--"); continue
         n, m, lo, hi, net = o
         c = f"{m:+.2f} [{lo:+.2f}\\,;\\,{hi:+.2f}]".replace("-", "$-$").replace("+", "$+$")
-        cs.append(r"\textbf{" + c + "}" if net else c)
+        cs.append(r"\textbf{\boldmath " + c + "}" if net else c)
     L.append(f"{grp if grp != last else ''} & {lab.replace(' − ', ' $-$ ').replace('%', '\\%')} & {n0} & " + " & ".join(cs) + r" \\")
     last = grp
-L += [r"\bottomrule", r"\end{tabular}"]
+L += [r"\bottomrule", r"\end{tabular}", r"\end{document}"]
 open("tableaux/tableau_consolide.tex", "w", encoding="utf-8").write("\n".join(L) + "\n")
 print("\n".join(txt)); print("* = IC 95 % exclut 0 (gras dans le .tex)\nécrit tableaux/tableau_consolide.{txt,csv,tex}")

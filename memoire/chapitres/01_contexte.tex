@@ -1,0 +1,171 @@
+\chapter{Contexte : le bambara et la traduction à faibles ressources}
+\label{chap:contexte}
+
+Ce chapitre présente la langue étudiée, les ressources sur lesquelles repose notre travail et les
+outils de traduction et d'évaluation que nous employons. Il pose le cadre dans lequel la question de
+recherche prend son sens : l'information grammaticale explicite aide-t-elle la traduction
+français--bambara lorsque les données sont rares ?
+
+%==============================================================
+\section{Le bambara}
+Le bambara (\emph{bamanankan}) est la langue véhiculaire du Mali \parencite{tapo2025}.
+D'après le cinquième recensement général de la population et de l'habitat, 49,9~\% des
+personnes de 3~ans et plus ayant déclaré une langue maternelle ont le bamanankan comme langue
+maternelle, et 57,8~\% le déclarent comme principale langue parlée
+\parencite[p.~IX et tableau~3.01]{instat2022}. Ces proportions dépassent celle de l'ethnie
+bambara, estimée à 35,9~\% de la population \parencite[tableau~2.05]{instat2022} : une part
+importante des locuteurs l'emploie donc sans être bambara, ce qui confirme son rôle de langue
+de communication entre groupes.
+% TODO (source à trouver) : appartenance à la famille manding/mandé, variétés, orthographe officielle.
+% TODO (source à trouver) : le rôle des tons et leur absence dans l'orthographe courante.
+
+%==============================================================
+\section{Particularités grammaticales utiles à la traduction}
+La documentation du corpus arboré UD Bambara-CRB \parencite{aplonova2018} recense les marqueurs
+verbaux de temps, d'aspect et de négation du bambara : l'imperfectif (\emph{bè}/\emph{tè}), le perfectif
+(\emph{ye}/\emph{ma}), le futur (\emph{bèna}/\emph{na}/\emph{tèna}), le passé (\emph{tun}), le conditionnel
+(\emph{mana}) et le subjonctif (\emph{ka}), ainsi que la négation (\emph{ma}, \emph{tè}, \emph{kana}).
+Ces particules, qui précèdent le verbe, ne se superposent pas aux temps du français : un même temps
+français peut correspondre à plusieurs marqueurs selon le sens, et inversement. Une traduction correcte
+suppose donc que le système choisisse le bon marqueur, ce qui motive l'idée d'une information
+grammaticale explicite.
+% TODO : vérifier chaque forme et ajouter ordre des mots, postpositions, pluriel, déterminants
+%        dans \textcite{dumestre2003} (indiquer les pages).
+% TODO : relier chaque point au phénomène du jeu de test ciblé.
+
+%==============================================================
+\section{Ressources disponibles}
+Notre travail s'appuie sur deux corpus de traduction (Bayelemabaga et Jeli), complétés par des étiquettes
+grammaticales expertes (CorBaMa). Le tableau~\ref{tab:ressources} résume les deux premiers ; les
+découpages que nous en avons tirés sont décrits au chapitre~\ref{chap:donnees}.
+
+\subsection{Bayelemabaga}
+Bayelemabaga est un corpus parallèle français--bambara d'environ 47\,000 phrases, issu de
+231~sources variées (contes, documents formels, textes religieux), que ses auteurs présentent comme le plus
+grand jeu de données de traduction curé pour le bambara \parencite{tapo2025}. La fiche du jeu de données
+précise qu'il compte 46\,976~lignes alignées, tirées du Corpus Bambara de Référence, et qu'il rassemble des
+périodiques, des livres, des nouvelles, des articles de blog et des extraits de la Bible et du Coran. Elle
+indique environ 691\,000~mots pour le français et 661\,000~pour le bambara, soit 32\,018~formes
+distinctes en français et 29\,382 en bambara, avec une longueur moyenne de 77,6~caractères par phrase
+française et de 61,7 par phrase bambara. Le découpage proposé est de 80/10/10~\% (37\,580 phrases
+d'entraînement, 4\,698 de validation et 4\,698 de test) ; la licence indiquée est CC-BY-SA~4.0.
+% TODO : relire la licence sur le dépôt à la date de citation (une autre source mentionne CC-BY-NC-SA 4.0).
+
+Ces chiffres sont ceux de la version 1.0.1 de la fiche. Le dépôt a été modifié le 7~décembre 2026
+(passage au format Parquet et nettoyage des découpages) : un téléchargement récent ne reproduit plus nos
+identifiants de phrases. Nous avons donc travaillé sur nos propres découpages, figés avant cette date et
+identifiés par leurs empreintes SHA256 (annexe~\ref{app:repro}), et non sur le découpage officiel.
+% TODO : expliquer au chapitre 3 comment nos découpages ont été construits à partir de Bayelemabaga.
+
+\textcite{tapo2025} ont ajusté sept modèles de traduction sur ce corpus, dont quatre de type
+encodeur-décodeur, et les évaluent sur le jeu de test de Bayelemabaga et sur trois jeux hors domaine
+(dictionnaire, médical, actualités). Ils rapportent des gains allant jusqu'à 4,5~points de BLEU, 11,4 de
+chrF++ et 0,27 d'AfriCOMET, les modèles encodeur-décodeur donnant les meilleurs résultats.
+% TODO : vérifier ces chiffres et la liste des jeux hors domaine à la lecture de l'article (pages).
+
+\subsection{Jeli}
+Jeli-ASR est un jeu de données multilingue distribué par RobotsMali sur Hugging Face. Chaque exemple associe
+un enregistrement audio en bambara, sa transcription en bambara et une traduction française ; il est
+destiné à la reconnaissance de la parole et à la traduction \parencite{jeliasr_hf}. Il s'agit d'une version
+révisée du jeu Bambara-ASR combiné à un manifeste Jeli antérieur. La fiche indique environ
+32,5~heures d'audio réparties en 33\,643~échantillons (32\,180 pour l'entraînement et 1\,463 pour le test,
+soit environ 95~\% et 5~\%), dont environ 29~heures proviennent du jeu Bambara-ASR et 3,5~heures du jeu
+Jeli-ASR-RMAI. La version 1.0.1 a supprimé la plupart des signes de ponctuation et normalisé les
+transcriptions ; la licence est CC-BY~4.0.
+
+Nous n'utilisons que le texte de ce jeu : notre sous-corpus \emph{jeli} compte 24\,632~phrases dans les
+découpages d'entraînement. Comme il s'agit de transcriptions de parole, il se distingue du texte écrit de
+Bayelemabaga par sa ponctuation réduite et sa normalisation.
+% TODO : confirmer avec Yacouba Diarra que ces 24 632 phrases sont un sous-ensemble de ce jeu
+%        (pourquoi 24 632 et non 33 643), comment les auteurs doivent être cités (auteurs, année),
+%        et si le style « parole transcrite » se vérifie dans nos données.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{3.2cm}p{5.6cm}p{5.6cm}}
+\toprule
+ & Bayelemabaga & Jeli-ASR \\
+\midrule
+Nature & Texte parallèle français--bambara & Audio bambara, transcriptions et traductions françaises \\
+Taille & 46\,976~phrases (version~1.0.1) & 33\,643~échantillons, environ 32,5~h \\
+Origine & Corpus Bambara de Référence ; 231~sources \parencite{tapo2025} & Bambara-ASR et manifeste Jeli, révisés \\
+Licence & CC-BY-SA~4.0 (à revérifier) & CC-BY~4.0 \\
+Dans notre travail & Phrases du français et du bambara & Phrases transcrites (24\,632~dans l'entraînement) \\
+\bottomrule
+\end{tabular}
+\caption{Les deux corpus de traduction utilisés. Sources : \textcite{tapo2025} et fiches des jeux de données
+(consultées en décembre 2026).}
+\label{tab:ressources}
+\end{table}
+
+\subsection{CorBaMa et étiquettes expertes}
+Les étiquettes grammaticales utilisées comme référence proviennent d'une version du CorBaMa (Corpus
+Bambara de Référence, \cite{vydrin_crb}) fournie par RobotsMali.
+% TODO : provenance, version, part d'annotation manuelle (réponse de Yacouba).
+Le fichier d'étiquettes expertes couvre 73\,918~phrases, soit 1\,116\,469~mots (dont 142\,764~signes de
+ponctuation) et 32\,085~formes distinctes (en minuscules), pour une longueur moyenne de 15,1~mots par
+phrase (médiane~: 12 ; maximum~: 100). Chaque mot reçoit l'une des onze classes du
+tableau~\ref{tab:classes}. Parmi ces phrases, 69\,390 correspondent aux cinq découpages utilisés
+(entraînement Bayelemabaga, entraînement jeli, validation, test dans le domaine, test hors domaine),
+couverts à 100~\% ; les 4\,528~autres sont, d'après un contrôle sur un échantillon de 200 identifiants,
+les versions normalisées des phrases du test dans le domaine.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrr}
+\toprule
+Classe & Effectif & \% \\
+\midrule
+Nom & 250\,182 & 22,4 \\
+Pronom & 195\,302 & 17,5 \\
+Auxiliaire & 154\,643 & 13,9 \\
+Verbe & 143\,817 & 12,9 \\
+Ponctuation & 142\,764 & 12,8 \\
+Postposition & 101\,953 & 9,1 \\
+Conjonction & 34\,996 & 3,1 \\
+Déterminant & 34\,378 & 3,1 \\
+Particule & 30\,036 & 2,7 \\
+Adjectif & 18\,085 & 1,6 \\
+Adverbe & 10\,313 & 0,9 \\
+\bottomrule
+\end{tabular}
+\caption{Répartition des onze classes grammaticales dans le fichier d'étiquettes expertes
+(1\,116\,469~mots, ponctuation incluse).}
+\label{tab:classes}
+\end{table}
+
+%==============================================================
+\section{Traduction automatique à faibles ressources}
+% TODO : définition de « faibles ressources » à citer dans \textcite{haddow2022} (pages à indiquer).
+Une langue est dite à faibles ressources lorsque les textes parallèles disponibles sont trop peu
+nombreux pour entraîner un système de traduction performant à partir de zéro \parencite{haddow2022}.
+Les approches actuelles reposent sur le Transformer \parencite{vaswani2017}, dont des modèles
+multilingues pré-entraînés sont ensuite ajustés sur la paire de langues visée.
+
+NLLB-200 \parencite{nllb2024} est un modèle de traduction couvrant 200~langues, dont le bambara.
+Nous utilisons sa version distillée de 600~millions de paramètres. Ce choix suit
+\textcite{tapo2025}, chez qui les modèles encodeur-décodeur, dont NLLB-200 distillé 600M, surpassent les
+modèles décodeur seul sur Bayelemabaga. Il répond aussi à une contrainte pratique : ce modèle s'ajuste
+avec les ressources de calcul dont nous disposons. Sa licence (CC-BY-NC-4.0) interdit l'usage
+commercial, ce qui limite la diffusion de nos modèles.
+% TODO : vérifier la couverture du bambara dans \textcite{nllb2024} (page).
+
+%==============================================================
+\section{Évaluation}
+Nous évaluons avec chrF++ \parencite{popovic2017}, un score qui compare la traduction à une référence
+au moyen de $n$-grammes de caractères et de mots. Fondé sur les caractères, il est moins sensible que
+BLEU aux variations de forme d'un mot, ce qui convient à une langue à morphologie agglutinante.
+% TODO : vérifier cette justification dans Popović (2017) (pages) et ajouter une source sur le bambara
+%        (orthographe variable, ponctuation) ; c'est ici qu'il faut répondre à « pourquoi pas BLEU ».
+Le calcul est réalisé avec sacreBLEU, dont la signature rend le score reproductible \parencite{post2018}.
+
+Les scores d'un même entraînement varient d'environ un point d'une session de calcul à l'autre. Nous
+comparons donc les variantes à l'intérieur de blocs (une graine, toutes les variantes dans la même
+session), selon le principe des blocs complets randomisés \parencite{montgomery2012}. Pour chaque bloc,
+nous calculons l'écart entre deux variantes, puis nous testons par un test~$t$ apparié si la moyenne
+des écarts diffère de zéro \parencite{dror2018}, avec $n-1$ degrés de liberté pour $n$ blocs. Les trois
+jeux d'évaluation ne sont pas indépendants : le jeu normalisé reprend les phrases du test dans le domaine.
+Le chapitre~\ref{chap:methodo} détaille ce protocole.
+
+%==============================================================
+\section*{Synthèse du chapitre}
+% TODO : une demi-page, à rédiger en dernier : bambara peu doté et à marqueurs verbaux ; deux corpus,
+%        des étiquettes expertes ; NLLB-200 distillé comme point de départ ; chrF++ et blocs ; d'où la question.

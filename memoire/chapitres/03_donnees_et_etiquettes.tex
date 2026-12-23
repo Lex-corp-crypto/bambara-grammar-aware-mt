@@ -1,0 +1,100 @@
+\chapter{Données et étiquettes}
+\label{chap:donnees}
+
+Ce chapitre décrit les découpages des corpus, les différentes sources d'étiquettes grammaticales
+comparées, leur accord avec la référence experte, et la vérification que nous avons faite de cette référence.
+
+%==============================================================
+\section{Découpages}
+Nous avons travaillé sur cinq fichiers de phrases tirés de Bayelemabaga et de Jeli
+(chapitre~\ref{chap:contexte}). Le tableau~\ref{tab:splits} donne leur taille et leur empreinte SHA256
+(16~premiers caractères), qui permet d'identifier exactement les données utilisées : le dépôt de
+Bayelemabaga a été modifié le 7~décembre 2026 et ne reproduit plus nos identifiants.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llrl}
+\toprule
+Fichier & Rôle & Phrases & SHA256 (début) \\
+\midrule
+\texttt{train\_bay} & entraînement (Bayelemabaga) & 36\,813 & \texttt{e4d1e9dd1d6d5cfe} \\
+\texttt{train\_jeli} & entraînement (jeli) & 24\,632 & \texttt{9d6681749446063b} \\
+\texttt{dev} & validation & 2\,036 & \texttt{b7a0ffd3c658577b} \\
+\texttt{test\_in} & test dans le domaine & 4\,528 & \texttt{c505937ccc0f6e50} \\
+\texttt{test\_ood} & test hors domaine & 1\,381 & \texttt{325e7a3816516e82} \\
+\bottomrule
+\end{tabular}
+\caption{Découpages utilisés (français--bambara).}
+\label{tab:splits}
+\end{table}
+% TODO : expliquer comment les découpages ont été construits (règles, absence de recouvrement),
+%        d'où vient test_ood (domaine), et pourquoi train_bay compte 36 813 phrases
+%        (la fiche indique 37 580 pour la version 1.0.1).
+
+Nous évaluons sur trois jeux : \texttt{test\_in}, sa version normalisée \texttt{test\_in\_norm} (mêmes
+phrases, normalisées) et \texttt{test\_ood}. Chaque évaluation porte sur les 500 premières phrases de
+chaque jeu.
+% TODO : préciser comment « norm » est obtenu (quelles normalisations).
+
+%==============================================================
+\section{Étiquettes grammaticales}
+Les étiquettes de référence (\emph{expert}) viennent du CorBaMa (section~\ref{chap:contexte}) et
+comptent onze classes : adjectif, adverbe, auxiliaire, conjonction, déterminant, nom, particule, postposition,
+pronom, ponctuation et verbe. Chaque classe est codée par une lettre pour l'insertion dans le texte
+(chapitre~\ref{chap:methodo}).
+% TODO : donner la table de codage lettre -> classe (ADJ=J, ADV=B, AUX=X, CONJ=C, DET=D, NOM=N,
+%        PART=T, POSTP=P, PRON=R, PUNCT=U, VERBE=V) et la définition de chaque classe.
+
+\subsection{Sources d'étiquettes comparées}
+Pour étudier l'effet de la qualité des étiquettes, nous comparons plusieurs sources :
+\begin{itemize}
+  \item \emph{expert} : la référence ;
+  \item \emph{règles v1} et \emph{règles v2} : un étiqueteur à règles ; la version~1 ne dépend pas du CorBaMa ;
+  \item \emph{BiLSTM} : un étiqueteur neuronal entraîné sur le CorBaMa ;
+  \item \emph{bruit~10}, \emph{bruit~30}, \emph{bruit~50} : les étiquettes de \emph{règles v2} dégradées par un
+        bruit aléatoire de 10, 30 et 50~\% ;
+  \item \emph{aléatoire} : des classes tirées au hasard ;
+  \item deux contrôles sans information grammaticale : \emph{constante} (« nom » pour tous les mots) et
+        \emph{hachage} (classe déduite d'une fonction de hachage du mot, parmi dix valeurs).
+\end{itemize}
+% TODO : détailler chaque étiqueteur (conception, données d'entraînement, performance) et le bruit.
+
+Le tableau~\ref{tab:accord} donne l'accord de chaque source avec la référence, mot à mot, ponctuation
+exclue, sur 73\,918~phrases.
+\begin{table}[ht]\centering\small
+\begin{tabular}{lr}
+\toprule
+Source & Accord avec \emph{expert} (\%) \\
+\midrule
+Règles v2 & 70,0 \\
+BiLSTM & 68,9 \\
+Règles v1 & 65,2 \\
+Bruit 10 & 63,3 \\
+Bruit 30 & 49,9 \\
+Bruit 50 & 36,5 \\
+Aléatoire & 9,0 \\
+\bottomrule
+\end{tabular}
+\caption{Accord des sources d'étiquettes avec la référence experte (mots, ponctuation exclue).}
+\label{tab:accord}
+\end{table}
+% TODO : ajouter les contrôles constante et hachage (accord calculé par make_controls.py) et expliquer
+%        pourquoi l'accord de BiLSTM est mesuré sur des phrases vues à l'entraînement (le cas échéant).
+
+%==============================================================
+\section{Vérification des étiquettes expertes}
+Nous avons relu un échantillon : 60~phrases de \texttt{test\_in} (723~mots) et 40~phrases de
+\texttt{test\_ood} (499~mots), sans trouver d'erreur. Au total, 0~erreur sur 1\,222~mots, soit une
+précision d'au moins 99,7~\% (borne inférieure de l'intervalle de Wilson à 95~\%), et d'au moins 99,5~\% sur
+\texttt{test\_in} et 99,2~\% sur \texttt{test\_ood} pris séparément. Ces bornes ne valent que si la
+relecture a été exhaustive.
+Cette vérification a deux limites : un seul annotateur y a participé, et il a vu l'étiquette
+proposée avant de juger (biais d'ancrage). Si la précision était de 98,1~\% (celle mesurée sur un échantillon
+mis de côté lors de la construction du lexique), on s'attendrait à environ vingt erreurs.
+% TODO : confirmer qui a relu (l'auteur ?), le protocole, et si un second annotateur est possible.
+
+%==============================================================
+\section{Confidentialité et licences}
+Le CorBaMa et les données associées nous ont été confiés par RobotsMali sous conditions : ils restent sur
+la machine locale de l'auteur, ne sont ni publiés ni envoyés à des tiers, et les étiquettes qui en dérivent
+ne sont conservées que sur un espace privé avec l'accord de l'encadrant.
+% TODO : formuler les conditions exactes avec l'accord de RobotsMali.

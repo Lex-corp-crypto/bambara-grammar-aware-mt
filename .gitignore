@@ -1,26 +1,54 @@
-# Données : jamais poussées (droits Valentin / CorBaMa)
+# === Python & Environnement virtuel ===
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+
+# === Données confidentielles (CorBaMa) & fichiers lourds ===
+data/tags/
 data/raw/
 data/processed/
 data/splits/
 data/evaluation/*.csv
 .env
-# Sorties lourdes
 *.pt
 *.pth
-*.bin
 *.safetensors
-checkpoints/
-results/metrics/hyps/
-# Python / Jupyter
-__pycache__/
-.ipynb_checkpoints/
-.pytest_cache/
-.venv/
-# Front
-node_modules/results/scratch/
+*.bin
+*.ckpt
+*.zip
 
-# étiquettes POS (dérivées de CorBaMa : jamais publiées)
-data/tags/
+# === Résultats d'expériences & poids ===
+results/
 
-# étiqueteur appris sur CorBaMa : dérivé, local seulement
-results/tagger/
+# === Webapp (React / Vite / Node) ===
+webapp/frontend/node_modules/
+webapp/frontend/dist/
+webapp/frontend/.vite/
+webapp/frontend/.env*
+
+# === LaTeX (memoire/ + biblatex/biber) ===
+memoire/*.aux
+memoire/*.log
+memoire/*.toc
+memoire/*.lof
+memoire/*.lot
+memoire/*.bbl
+memoire/*.blg
+memoire/*.bcf
+memoire/*.run.xml
+memoire/*.out
+memoire/*.fls
+memoire/*.fdb_latexmk
+memoire/*.synctex.gz
+memoire/chapitres/*.aux
+memoire/pages/*.aux
+
+# === Système & Éditeur ===
+.DS_Store
+Thumbs.db
+*.swp
+*~

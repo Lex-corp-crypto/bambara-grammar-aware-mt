@@ -1,0 +1,52 @@
+\chapter{Méthodologie}
+\label{chap:methodo}
+
+Ce chapitre décrit le modèle, la manière d'insérer l'information grammaticale, les conditions
+d'entraînement et d'évaluation, et le protocole statistique.
+
+%==============================================================
+\section{Modèle et entraînement}
+Nous ajustons NLLB-200 distillé à 600~millions de paramètres \parencite{nllb2024}, dont nous avons réduit
+le vocabulaire aux pièces utilisées par nos données. Le texte d'entrée est formé de la balise de langue,
+des mots et du symbole de fin de phrase. Le modèle est entraîné dans le sens français$\to$bambara avec
+10~\% des données d'entraînement (chapitre~\ref{chap:donnees}).
+
+Paramètres : optimiseur AdamW, taux d'apprentissage $10^{-4}$, 50~pas de montée, lissage des étiquettes
+de 0,1, lots d'au plus 800~mots, arrêt anticipé avec patience de~2.
+% TODO : nombre d'époques (5 ; 1 pour l'étude de durée), taille réelle du sous-ensemble, version des
+%        bibliothèques, matériel (Colab, GPU).
+Décodage : recherche en faisceau de largeur~4, sans répétition de trigrammes, sur les 500~premières
+phrases de chaque jeu d'évaluation.
+
+%==============================================================
+\section{Insertion de l'information grammaticale}
+Chaque mot est suivi (ou précédé) de sa classe grammaticale, codée par une lettre, directement dans le texte
+d'entrée ; nous parlons d'étiquettes \emph{intercalées}. Nous comparons trois formats : \emph{compact}
+(\texttt{mot|N}), \emph{préfixe} (\texttt{N|mot}) et \emph{espace} (\texttt{mot |N}). Le format compact est
+exactement réversible, et la ponctuation n'est pas étiquetée.
+% TODO : exemple concret (une phrase française, sa forme étiquetée) ; décrire la contrainte de non-répétition
+%        adaptée aux étiquettes ; citer \textcite{sennrich2016} pour l'idée d'enrichir l'entrée de traits.
+
+%==============================================================
+\section{Protocole expérimental}
+\subsection{Blocs et sessions}
+Les scores d'un même entraînement varient d'environ un point d'une session de calcul à l'autre, pour
+un code et une graine identiques (cause non identifiée). Nous comparons donc les variantes seulement
+à l'intérieur d'un \emph{bloc} : une graine, toutes les variantes entraînées l'une après l'autre dans la
+même session. Si une session s'interrompt, le bloc entier est refait.
+
+\subsection{Expériences}
+% TODO : tableau récapitulatif : expérience / variantes / graines / nombre de blocs
+%   - format et coût (1 et 5 époques)
+%   - dose-réponse : expert, règles v1, bruit 30
+%   - contrôles sans grammaire : expert, constante, hachage
+
+\subsection{Statistiques}
+Pour chaque bloc, nous calculons l'écart de chrF++ entre deux variantes. Nous regroupons les écarts de tous
+les blocs et testons si leur moyenne diffère de zéro par un test~$t$ apparié, avec $n-1$ degrés de
+liberté \parencite{dror2018} ; l'intervalle de confiance à 95~\% se déduit de la loi de Student. Un
+résultat est dit \emph{net} lorsque cet intervalle exclut zéro.
+Limites : les graines ne font varier que le sous-ensemble d'entraînement et l'initialisation, pas
+l'échantillonnage des phrases de test ; l'incertitude due à ce dernier n'est donc pas comprise. Avec
+plus de quarante comparaisons, environ deux résultats « nets » sont attendus par hasard au seuil de 5~\%.
+% TODO : citer \textcite{koehn2004} si on mentionne le rééchantillonnage comme alternative.

@@ -1,0 +1,41 @@
+% chktex-file 17
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{booktabs,graphicx,amsmath,amssymb,caption,setspace,tikz,eso-pic,tocbibind,standalone}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=apa,sortcites=true,sorting=nyt]{biblatex}
+\DeclareLanguageMapping{french}{french-apa}
+\addbibresource{biblio.bib}
+\onehalfspacing% chktex 1
+\graphicspath{{figures/}}
+\renewcommand{\contentsname}{Table des Matières}
+\renewcommand{\listfigurename}{Liste des figures}
+\renewcommand{\listtablename}{Liste des Tableaux}
+\input{pages/infos}   % <- tes informations (titre, nom, encadrant...)
+
+\begin{document}
+\pagenumbering{Roman}
+\input{pages/couverture}
+\tableofcontents
+\input{pages/avant_propos}
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\include{chapitres/00_introduction}
+\include{chapitres/01_contexte}
+\include{chapitres/02_etat_de_l_art}
+\include{chapitres/03_donnees_et_etiquettes}
+\include{chapitres/04_methodologie}
+\include{chapitres/05_resultats}
+\include{chapitres/06_discussion}
+\include{chapitres/07_conclusion}
+\printbibliography[title={Références bibliographiques}]
+\appendix
+\include{chapitres/A_reproductibilite}
+\end{document}

@@ -1,0 +1,32 @@
+\begin{titlepage}
+\AddToShipoutPictureBG*{%
+  \AtPageUpperLeft{\raisebox{-\height}{\includegraphics[width=\paperwidth]{entete.png}}}%
+  \AtPageLowerLeft{\includegraphics[width=\paperwidth]{pied.png}}%
+}
+\centering
+\vspace*{3.2cm}
+{\large Mémoire en vue de l'obtention du grade de \grade{} en \filiere\par}
+\vspace{0.8cm}
+{\large Spécialité : \specialite\par} % chktex 26
+\vspace{0.4cm}
+{\large Année Universitaire \annee\par}
+\vspace{1.2cm}
+\begin{tikzpicture}
+  \node[fill=blue!55!cyan!70!black, rounded corners=14pt, text=white, inner sep=14pt,
+        text width=0.82\textwidth, align=center, font=\bfseries\large] {\titrememoire};
+\end{tikzpicture}
+\vspace{1.5cm}
+
+\begin{tabular}{@{}p{0.5\textwidth}p{0.4\textwidth}@{}}
+\small Présenté par :\newline \small\auteur & % chktex 1 chktex 26
+\small Dirigé par :\newline \small\encadrant\newline \small\titreencadrant \\ % chktex 1 chktex 26
+\end{tabular}
+\vspace{1.8cm}
+
+{\small Membres du jury :\par} % chktex 26
+\vspace{0.4cm}
+\dotfill\par\vspace{0.5cm}\dotfill\par\vspace{0.5cm}\dotfill\par
+\vspace{1.2cm}
+{\bfseries Promotion \promotion\par}
+\end{titlepage}
+\setcounter{page}{2}

@@ -1,3 +1,60 @@
 {
-    "realtimeTex.mainFile": "tableaux/tableau_consolide.tex"
+    "terminal.integrated.env.linux": {
+        "TEXINPUTS": ".:${workspaceFolder}//:",
+        "BIBINPUTS": ".:${workspaceFolder}//:",
+        "BSTINPUTS": ".:${workspaceFolder}//:"
+    },
+    "latex-workshop.latex.tools": [
+        {
+            "name": "latexmk",
+            "command": "latexmk",
+            "args": [
+                "-r",
+                "${workspaceFolder}/.latexmkrc",
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-pdf",
+                "-outdir=%OUTDIR%",
+                "%DOC%"
+            ],
+            "env": {
+                "TEXINPUTS": ".:${workspaceFolder}//:",
+                "BIBINPUTS": ".:${workspaceFolder}//:",
+                "BSTINPUTS": ".:${workspaceFolder}//:"
+            }
+        },
+        {
+            "name": "pdflatex",
+            "command": "pdflatex",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-output-directory=%OUTDIR%",
+                "%DOC%"
+            ],
+            "env": {
+                "TEXINPUTS": ".:${workspaceFolder}//:",
+                "BIBINPUTS": ".:${workspaceFolder}//:",
+                "BSTINPUTS": ".:${workspaceFolder}//:"
+            }
+        },
+        {
+            "name": "xelatex",
+            "command": "xelatex",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-output-directory=%OUTDIR%",
+                "%DOC%"
+            ],
+            "env": {
+                "TEXINPUTS": ".:${workspaceFolder}//:",
+                "BIBINPUTS": ".:${workspaceFolder}//:",
+                "BSTINPUTS": ".:${workspaceFolder}//:"
+            }
+        }
+    ]
 }
