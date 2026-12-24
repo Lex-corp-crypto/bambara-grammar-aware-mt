@@ -1,0 +1,91 @@
+\chapter{Application de démonstration}
+\label{chap:application}
+
+Le projet comprend, en plus des expériences, une application web qui permet d'essayer le modèle de traduction et de consulter les
+résultats du mémoire. Ce chapitre la décrit : son rôle, son fonctionnement, sa vérification et ses limites.
+
+\section{Rôle et public visé}
+
+L'application a deux fonctions. La première est de rendre le modèle accessible à une personne qui ne programme pas : on saisit une
+phrase en français et on obtient sa traduction en bambara. La seconde est de donner accès, au même endroit, aux résultats de l'étude et à son
+protocole, afin qu'un lecteur du mémoire puisse les consulter sans lire le code. L'application est un \emph{prototype de recherche}, destiné à un usage académique
+et non commercial (le modèle de base NLLB-200 est publié sous licence CC-BY-NC-4.0). Les traductions sont produites automatiquement et peuvent être inexactes ;
+elles ne remplacent pas un traducteur humain.
+
+\section{Modèle servi}
+
+Le modèle servi est la baseline du mémoire : NLLB-200 distillé à 600 millions de paramètres, dont le vocabulaire est réduit aux jetons utiles à nos données,
+ajusté sur les données d'entraînement de Bayelemabaga (36\,799 paires) pendant une époque, \emph{sans} étiquettes grammaticales, dans le sens français~$\to$~bambara
+uniquement. Le décodage utilise un faisceau de largeur~4 et interdit la répétition de trigrammes. Ce choix est volontaire : les étiquettes grammaticales n'ont pas
+montré d'avantage net (chapitre~\ref{chap:resultats}), et le modèle sans étiquettes est le plus simple à servir, puisque l'utilisateur n'a pas à fournir d'étiquettes. Ses scores sont
+donnés dans le tableau~\ref{tab:depart} (dernière ligne). Aucun modèle pour le sens bambara~$\to$~français n'est servi.
+
+\section{Architecture}
+
+L'application comporte deux parties.
+
+\begin{itemize}
+\item Un \textbf{serveur} (FastAPI, Python) qui charge le modèle une seule fois au démarrage, puis répond à deux routes : \texttt{/api/info} (état du modèle, largeur de faisceau, licence)
+et \texttt{/api/translate} (traduction d'un texte). Le texte est découpé en phrases ; il est limité à 1\,500 caractères et 20 phrases par requête, et les requêtes sont traitées l'une après l'autre.
+\item Une \textbf{interface} (React, construite avec Vite) en trois onglets, qui interroge le serveur et affiche aussi les résultats du mémoire. Elle s'adapte à la taille de l'écran
+(ordinateur et téléphone).
+\end{itemize}
+
+Le serveur expose aussi les figures du mémoire sur \texttt{/figures} ; en développement, le serveur Vite redirige les routes \texttt{/api} et \texttt{/figures} vers FastAPI. Les commandes de lancement sont en annexe~\ref{app:repro}.
+
+\section{Les trois onglets}
+
+\paragraph{Traducteur.} L'onglet principal (figure~\ref{fig:site_trad}) contient une zone de saisie, quelques phrases d'exemple, un compteur de caractères, un
+bouton de traduction et un bouton de copie. Pour un texte de plusieurs phrases, la traduction complète est accompagnée d'un détail phrase par phrase. Un indicateur d'état signale
+que le modèle est prêt, en chargement ou que le serveur est injoignable.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.92\linewidth]{site_traducteur.png}
+\caption{Onglet « Traducteur » de l'application : saisie en français et traduction en bambara.}
+\label{fig:site_trad}
+\end{figure}
+
+\paragraph{Laboratoire et résultats.} Cet onglet (figure~\ref{fig:site_labo}) présente les scores du modèle comparés à d'autres points de repère, le tableau des écarts à la baseline pour chaque type
+d'étiquettes (avec les intervalles de confiance, et en gras les écarts nets), et une galerie des figures du mémoire, que l'on peut agrandir. Le texte précise que l'étiquette constante
+donne un gain comparable à celui des étiquettes expertes, de sorte que le visiteur n'en retire pas l'idée que la grammaire explicite aurait été démontrée utile.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.84\linewidth]{site_labo.png}
+\caption{Onglet « Laboratoire et résultats » : scores, écarts à la baseline et figures.}
+\label{fig:site_labo}
+\end{figure}
+
+\paragraph{Protocole.} Le dernier onglet (figure~\ref{fig:site_proto}) résume la méthode : modèle, corpus avec l'empreinte SHA256 de chaque fichier, classes grammaticales, comparaison
+par blocs, licence et conditions d'usage.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.88\linewidth]{site_protocole.png}
+\caption{Onglet « Protocole » : méthode, corpus et licence.}
+\label{fig:site_proto}
+\end{figure}
+
+\paragraph{Affichage sur téléphone.} L'interface est adaptative (\emph{responsive}) : sur un écran étroit, les trois onglets restent accessibles en haut de page et les zones de saisie et de traduction s'empilent verticalement en une seule colonne (figure~\ref{fig:site_mobile}). L'application demeure ainsi utilisable sur téléphone, sans défilement horizontal.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=.38\linewidth]{site_mobile.png}
+\caption{Affichage de l'onglet « Traducteur » sur écran mobile : disposition en une colonne.}
+\label{fig:site_mobile}
+\end{figure}
+
+\section{Vérification du modèle servi}
+
+Pour s'assurer que le serveur sert bien le modèle évalué dans le mémoire, nous avons traduit 16 phrases de \texttt{test\_in} avec le serveur et comparé les résultats aux
+hypothèses enregistrées lors de l'évaluation du même poids. Avec les paramètres de l'évaluation (faisceau de 4, sans répétition de trigrammes), les 16 traductions sont identiques.
+Sans l'interdiction de répéter les trigrammes, 15 sur 16 le sont : ce paramètre influence donc le résultat et doit rester actif dans l'application. Ce contrôle ne porte que sur 16 phrases ; il vérifie l'identité du modèle
+et du décodage, pas la qualité de la traduction.
+
+\section{Limites de l'application}
+
+\begin{itemize}
+\item Le poids du modèle (environ 1,4~Go) n'est pas publié, à cause de la licence non commerciale du modèle de base ; l'application ne peut pas être hébergée publiquement sans examen de cette licence.
+Elle est destinée à une démonstration locale ou à un hébergement académique.
+\item La traduction s'exécute sur le processeur : sur la machine de démonstration, le temps de réponse relevé dans l'interface va d'environ 1,2~s pour une phrase courte (1\,226~ms pour «~Je vais bien~») à 3,4--4,2~s pour une ou deux phrases plus longues (3\,417~ms pour «~Je vais bien. Merci beaucoup pour votre aide.~», 4\,227--4\,244~ms sur les exemples d'une phrase).
+\item Le modèle ne traduit que du français vers le bambara, sur un vocabulaire réduit aux jetons de nos données : des mots rares ou hors domaine peuvent être mal traduits.
+\item Les traductions n'ont pas été évaluées par des locuteurs ; seul le score chrF++ du tableau~\ref{tab:depart} les caractérise.
+\item Aucun texte saisi n'est enregistré ni conservé par le code applicatif (seules les requêtes HTTP sans contenu sont journalisées par le serveur Uvicorn).
+\end{itemize}

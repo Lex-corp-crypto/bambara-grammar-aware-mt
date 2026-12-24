@@ -1,13 +1,184 @@
 \chapter{Reproductibilité}
 \label{app:repro}
 
-\section*{Données}
-Les cinq découpages sont identifiés par leur empreinte SHA256 au tableau~\ref{tab:splits}.
+Cette annexe rassemble ce qu'il faut pour retrouver nos résultats : le code, les environnements, les fichiers de
+résultats bruts, les paramètres d'entraînement et d'évaluation, et les identifiants des jeux de données. Les données du CorBaMa et de Valentin ne peuvent pas être diffusées
+(section~\ref{sec:conf-annexe}) : la reproduction complète des expériences avec étiquettes suppose un accord de RobotsMali.
 
-\section*{Code et environnement}
-% TODO : dépôt privé (nom, commit), versions de Python, PyTorch, transformers, sacrebleu,
-%        GPU Colab utilisé ; commande pour relancer chaque expérience.
+\section{Code}
 
-\section*{Graines et résultats bruts}
-% TODO : graines 0--14 (blocs), fichiers runs.jsonl par expérience (sess, dose, ctrl, ep1),
-%        script tableau_consolide.py et figures.py.
+Le code est dans un dépôt Git privé, \url{https://github.com/Lex-corp-crypto/bambara-grammar-aware-mt.git}, au
+commit \texttt{af10c43}. L'accès peut être accordé sur demande à l'encadrant et au jury.
+
+\section{Environnements}
+
+Deux environnements ont été utilisés. Leurs versions sont différentes et ne doivent pas être confondues.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{3.4cm}>{\raggedright\arraybackslash}p{6.2cm}>{\raggedright\arraybackslash}p{5.0cm}}
+\toprule
+ & Local & Entraînement \\
+\midrule
+Système / machine & Pop!\_OS (Linux) & Google Colab \\
+Usage & analyses, scripts, évaluations locales, site web & entraînement des modèles en blocs \\
+Python & 3.12.3 & version de l'image Colab \\
+PyTorch & 2.15.0+cu132 & version de l'image Colab \\
+\texttt{transformers} & 5.22.1 & version de l'image Colab \\
+\texttt{sacrebleu} & 2.6.0 & --- \\
+\texttt{numpy} & 2.5.4 & --- \\
+GPU & --- (processeur) & GPU CUDA, modèle non journalisé \\
+\bottomrule
+\end{tabular}
+\caption{Environnements logiciels. Les versions de l'environnement Colab sont celles de l'image fournie au moment de chaque exécution et n'ont pas été
+figées.}
+\label{tab:env}
+\end{table}
+
+Les entraînements en blocs ont tourné sur Google Colab, sur un GPU CUDA, principalement de type T4 ; le modèle exact attribué à chaque session n'a pas été journalisé
+(les journaux n'enregistrent que « cuda »). Une variation du matériel attribué d'une session à l'autre reste donc l'un des facteurs possibles de la variation entre sessions
+(section~\ref{sec:session}), avec la révision du jeu de données et la construction de la liste de jetons du vocabulaire.
+% TODO : si tu es sûr d'avoir eu uniquement des T4, ou un mélange T4/L4/A100, corrige la phrase « principalement de type T4 ».
+
+L'environnement local a servi à la préparation des étiquettes, aux tests statistiques, aux figures, à l'évaluation du poids de l'application et à
+l'entraînement à 100~\% d'une époque sur processeur dont les poids sont servis par le site. La bibliothèque \texttt{scipy} n'est pas utilisée : les intervalles de confiance sont calculés
+avec une implémentation de la loi de Student propre à nos scripts.
+
+\section{Paramètres d'entraînement et d'évaluation}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lp{10.5cm}}
+\toprule
+Paramètre & Valeur \\
+\midrule
+Modèle & \texttt{facebook/nllb-200-distilled-600M}, vocabulaire réduit à 20\,012 jetons (615~M $\to$ 373~M de paramètres) \\
+Paramètres entraînés & 353~M sur 373~M (aucun gel de couches ; plongements non entraînés) \\
+Optimiseur & AdamW, taux d'apprentissage $10^{-4}$, 50 pas d'échauffement \\
+Régularisation & décroissance des poids 0, écrêtage du gradient à 1,0, lissage des étiquettes 0,1 \\
+Lots & au plus 800 sous-mots par lot ; longueur maximale 128 sous-mots \\
+Accumulation du gradient & 1 (un pas = un lot d'au plus 800 sous-mots) \\
+Époques & 5 (blocs à 10~\%), 1 (blocs à une époque et 100~\%) \\
+Arrêt anticipé & patience 2 \\
+Décodage & faisceau de 4, interdiction des trigrammes répétés \\
+Évaluation & 500 premières phrases de chaque jeu, chrF++ (\texttt{sacrebleu}) \\
+\bottomrule
+\end{tabular}
+\caption{Paramètres communs aux expériences de traduction.}
+\label{tab:hyper}
+\end{table}
+
+Le fichier de configuration par défaut (\texttt{configs/nllb.yaml}) gèle l'encodeur, n'entraîne pas les plongements et accumule le gradient sur
+quatre lots ; il a été conçu pour un processeur. Les entraînements de ce mémoire, sur Colab comme en local à 100~\%, l'ont surchargé en ligne de commande
+(\texttt{--freeze none --accum 1}) : toutes les couches sont ajustées, à l'exception des plongements, et un pas d'optimisation correspond à un seul lot d'au plus 800 sous-mots. Le journal
+du poids déployé sur le site indique la même configuration que les exécutions Colab (353~M sur 373~M de paramètres entraînables), et des pertes d'entraînement presque identiques
+(par exemple 4,151 contre 4,148 au pas 50). Les identifiants d'exécution suivent la forme
+\texttt{nllb\_fr2bam\_none\_f}$p$\texttt{\_s}$k$, où $p$ est la fraction des données et $k$ la graine ; pour les
+variantes à étiquettes, le nom contient le type d'étiquettes et le format (par exemple \texttt{interleaved-expert}). Les poids entraînables sont enregistrés par
+exécution ; ils ne sont pas publiés.
+
+\section{Jeux de données et empreintes}
+
+Le jeu de données public ayant été modifié le 7~décembre 2026, tous les découpages sont figés localement et identifiés par les 16 premiers caractères de leur empreinte
+SHA256.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llrl}
+\toprule
+Fichier & Rôle & Phrases & SHA256 (16 car.) \\
+\midrule
+\texttt{train\_bay} & entraînement (Bayelemabaga) & 36\,813 & \texttt{e4d1e9dd1d6d5cfe} \\
+\texttt{train\_jeli} & non utilisé pour la traduction & 24\,632 & \texttt{9d6681749446063b} \\
+\texttt{dev} & validation & 2\,036 & \texttt{b7a0ffd3c658577b} \\
+\texttt{test\_in} & test dans le domaine & 4\,528 & \texttt{c505937ccc0f6e50} \\
+\texttt{test\_ood} & test hors domaine (Jeli) & 1\,381 & \texttt{325e7a3816516e82} \\
+\bottomrule
+\end{tabular}
+\caption{Découpages utilisés (empreintes SHA256, 16 premiers caractères).}
+\label{tab:sha}
+\end{table}
+
+L'entraînement écarte 14 phrases trop longues de \texttt{train\_bay}, soit 36\,799 paires ; la validation utilise 999 phrases de \texttt{dev} (le journal d'entraînement
+indique « dev : 999 »).
+
+\section{Résultats bruts et graines}
+
+Chaque ligne d'un fichier \texttt{runs.jsonl} contient l'identifiant de l'exécution, le jeu de test, le score chrF++ et le score BLEU. Les fichiers
+utilisés sont les suivants.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{8.3cm}}
+\toprule
+Fichier & Contenu \\
+\midrule
+\texttt{results/nllb\_ep5\_sess/} & blocs principaux, graines 0 à 4 (10~\%, 5 époques) \\
+\texttt{results/nllb\_ep5\_dose/} & blocs principaux, graines 5 à 9 (qualité des étiquettes) \\
+\texttt{results/nllb\_ep5\_ctrl/} & blocs principaux, graines 10 à 14 (contrôles) \\
+\texttt{results/nllb\_ep1\_blocs/} & blocs à une époque, graines 0 à 4 \\
+\texttt{results/nllb\_ep5/} & campagne du 30~novembre (formats, variation entre sessions) \\
+\texttt{results/nllb/} & évaluations locales (dont le poids déployé) \\
+\texttt{results/nllb10/} & essais exploratoires, 10~\% des données, 1 époque, graine 0, dans les deux sens : baseline, insertion et multitâche (fr$\to$bam) ; baseline, étiquettes en entrée et multitâche (bam$\to$fr) \\
+\texttt{results/colab/} & entraînements à 100~\% (Colab) \\
+\texttt{results/scratch/}, \texttt{results/scratch2/} & Transformer entraîné de zéro \\
+\texttt{results/metrics/} & essai préliminaire du petit modèle sur 100 phrases, pour valider le calcul des métriques \\
+\bottomrule
+\end{tabular}
+\caption[Fichiers de résultats bruts]{Fichiers de résultats bruts. Seuls \texttt{scratch2} (500 phrases) sert au tableau~\ref{tab:depart} ; \texttt{scratch} a été évalué sur 200 phrases.}
+\label{tab:fichiers}
+\end{table}
+
+Les graines sont les entiers 0 à 14 pour les blocs à 10~\% (cinq graines par campagne) et 0 à 4 pour les blocs à une époque ; les graines 0 à 2 sont
+utilisées pour les formats et à 100~\%. Dans un bloc, toutes les variantes partagent la même graine et la même session de calcul.
+
+\section{Scripts de reproduction}
+
+\begin{itemize}
+\item \texttt{tableau\_consolide.py} lit les fichiers \texttt{runs.jsonl} des blocs, calcule les écarts appariés et les intervalles de confiance, et écrit
+\texttt{tableaux/\allowbreak tableau\_consolide.\allowbreak\{txt,\allowbreak csv,\allowbreak tex\}} ; le fichier \texttt{.tex} est inclus dans le tableau~\ref{tab:consolide}.
+\item \texttt{figures.py} produit les figures du mémoire et du site (dossier \texttt{figures/}).
+\item \texttt{webapp/verifier\_modele.py} compare les traductions du serveur à celles enregistrées lors de l'évaluation (chapitre~\ref{chap:application}).
+\end{itemize}
+
+Séquence de régénération des tableaux et figures, depuis la racine du projet :
+\begin{verbatim}
+python tableau_consolide.py
+python figures.py
+cd memoire && latexmk -pdf main.tex
+\end{verbatim}
+
+Lancement de l'application (deux terminaux) :
+\begin{verbatim}
+uvicorn webapp.backend.main:app --port 8000
+cd webapp/frontend && npm install && npm run dev
+\end{verbatim}
+
+\section{Classes grammaticales}
+
+Les onze classes, et la lettre utilisée dans le format compact (\texttt{mot|N}) :
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{llr}
+\toprule
+Classe & Lettre & Occurrences dans le CorBaMa \\
+\midrule
+Nom & N & 250\,182 \\
+Pronom & R & 195\,302 \\
+Auxiliaire & X & 154\,643 \\
+Verbe & V & 143\,817 \\
+Ponctuation & U & 142\,764 \\
+Postposition & P & 101\,953 \\
+Conjonction & C & 34\,996 \\
+Déterminant & D & 34\,378 \\
+Particule & T & 30\,036 \\
+Adjectif & J & 18\,085 \\
+Adverbe & B & 10\,313 \\
+\bottomrule
+\end{tabular}
+\caption{Classes, codes et effectifs (1\,116\,469 mots au total).}
+\label{tab:classes-annexe}
+\end{table}
+
+\section{Confidentialité des données}
+\label{sec:conf-annexe}
+
+Le CorBaMa et les données de Valentin restent sur la machine locale : ils ne sont ni dans le dépôt, ni sur un service tiers. Les étiquettes dérivées (expertes, par règles, bruitées, aléatoires,
+issues du BiLSTM) n'ont été déposées que sur un espace privé, avec l'accord de RobotsMali, et leur publication dépend de l'accord de l'encadrant. Les étiquettes par règles de première version, indépendantes du
+CorBaMa, et les contrôles constant et hachage, qui ne contiennent que des informations dérivées du mot, ne posent pas ce problème.

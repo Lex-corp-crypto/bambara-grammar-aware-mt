@@ -107,11 +107,17 @@ class TranslateRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=1500)
 
 
+class SentenceTranslation(BaseModel):
+    source: str
+    translation: str
+
+
 class TranslateResponse(BaseModel):
     source: str
     translation: str
     latency_ms: int
     decoding: str
+    sentences: list[SentenceTranslation] = []
 
 
 @app.get("/api/info")
@@ -143,6 +149,12 @@ def get_info():
                 "test_ood": 30.42,
             },
             {
+                "modele": "NLLB-200 600M ajusté (10 %, 5 époques, moy. 15 blocs)",
+                "test_in": 24.15,
+                "test_in_norm": 24.10,
+                "test_ood": 30.57,
+            },
+            {
                 "modele": "NLLB-200 600M ajusté (100 %, déployé)",
                 "test_in": 26.33,
                 "test_in_norm": 26.11,
@@ -154,20 +166,20 @@ def get_info():
             {
                 "id": "fig1",
                 "file": "/figures/fig1_foret.svg",
-                "title": "Écarts appariés par blocs (chrF++)",
-                "caption": "Synthèse des intervalles de confiance à 95 % entre variantes et référence sur les blocs expérimentaux.",
+                "title": "Écart à la baseline, par variante (chrF++)",
+                "caption": "Écart de chrF++ à la baseline avec 10 % des données, moyenne et intervalle de confiance à 95 %. Un petit gain apparaît pour les étiquettes expertes, à règles, bruitées et pour l'étiquette constante ; il n'apparaît ni pour les étiquettes aléatoires ni pour les étiquettes arbitraires (hachage).",
             },
             {
                 "id": "fig2",
                 "file": "/figures/fig2_duree.svg",
                 "title": "Coût du format selon la durée d'entraînement",
-                "caption": "Comparaison de l'impact des formats d'étiquettes intercalées entre 1 et 5 époques.",
+                "caption": "Insérer des étiquettes dans le texte coûte environ un point à une époque d'entraînement ; ce coût disparaît à cinq époques.",
             },
             {
                 "id": "fig3",
                 "file": "/figures/fig3_dose_reponse.svg",
-                "title": "Courbe dose-réponse de la qualité des étiquettes",
-                "caption": "Évolution du score chrF++ des étiquettes expertes (CorBaMa) aux étiquettes bruitées et contrôles triviaux.",
+                "title": "Gain selon la qualité des étiquettes",
+                "caption": "Le gain ne croît pas avec l'accord des étiquettes avec la référence experte : pas de relation dose-réponse.",
             },
         ],
     }
@@ -209,4 +221,7 @@ def translate(req: TranslateRequest):
         translation=translation,
         latency_ms=latency_ms,
         decoding="beam=4, no_repeat_ngram=3",
+        sentences=[
+            SentenceTranslation(source=s, translation=t) for s, t in zip(sents, out)
+        ],
     )

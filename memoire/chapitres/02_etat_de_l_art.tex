@@ -7,7 +7,7 @@ ne permettent pas de trancher, et que notre étude tente d'éclairer.
 % NOTE : la recherche bibliographique n'est pas exhaustive ; elle sera complétée.
 
 %==============================================================
-\section{Enrichir l'entrée de traits linguistiques}
+\section{Intégrer l'information linguistique à la traduction}
 
 \subsection{Traits ajoutés à chaque mot}
 \textcite{sennrich2016} ajoutent à chaque mot de la phrase source des traits linguistiques (lemme,
@@ -18,8 +18,9 @@ catégorie grammaticale, étiquette de dépendance, etc.) sous forme de vecteurs
 \textcite{nadejde2017} insèrent des étiquettes syntaxiques (supertags CCG) dans la séquence cible, en
 alternance avec les mots, de sorte que le même modèle produise la traduction et l'information syntaxique.
 % TODO : vérifier dans l'article (pages) les paires de langues, les gains et le coût de calcul.
-Notre approche s'en rapproche par la forme : les classes grammaticales sont écrites dans le texte d'entrée
-(chapitre~\ref{chap:methodo}), sans changer l'architecture du modèle.
+Notre approche s'en rapproche par la forme : les classes grammaticales sont écrites dans le texte,
+intercalées avec les mots de la phrase cible bambara (et retirées de la sortie finale ;
+chapitre~\ref{chap:methodo}), sans changer l'architecture du modèle.
 
 \subsection{Apprentissage multitâche}
 \textcite{niehues2017} ajoutent au modèle de traduction des tâches annexes (étiquetage grammatical, reconnaissance
@@ -75,7 +76,7 @@ grammaticale explicite.
 %==============================================================
 \section{Tableau comparatif}
 \begin{table}[ht]\centering\footnotesize
-\begin{tabular}{p{2.7cm}p{2.9cm}p{3.1cm}p{2.5cm}p{3.2cm}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
 \toprule
 Travail & Information & Insertion & Langues & Remarque \\
 \midrule
@@ -86,7 +87,7 @@ Travail & Information & Insertion & Langues & Remarque \\
 \textcite{pham2019} & dépendances, arbres linéaires & une tête d'attention & TODO & arbres linéaires $\approx$ dépendances \\
 \textcite{sanchezcartagena2020} & vide, catégorie, morphosyntaxe & devant chaque mot & huit paires & compare un contrôle vide \\
 \textcite{tapo2025} & aucune & réglage fin & fr--bambara & base de comparaison \\
-Ce travail & onze classes grammaticales & intercalées (source) & fr$\to$bambara & modèle pré-entraîné ; contrôles ; qualité ; durée ; blocs \\
+Ce travail & onze classes grammaticales & intercalées (cible) & fr$\to$bambara & modèle pré-entraîné ; contrôles ; qualité ; durée ; blocs \\
 \bottomrule
 \end{tabular}
 \caption{Travaux comparés. Les cases TODO sont à remplir après lecture des articles.}

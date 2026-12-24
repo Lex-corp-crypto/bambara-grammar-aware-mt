@@ -5,48 +5,78 @@ Ce chapitre décrit le modèle, la manière d'insérer l'information grammatical
 d'entraînement et d'évaluation, et le protocole statistique.
 
 %==============================================================
+\section{Données d'entraînement et d'évaluation}
+Les modèles sont entraînés sur \texttt{train\_bay}, la partie d'entraînement de Bayelemabaga (36\,813~paires, dont 14 trop longues sont écartées : 36\,799~paires). Le jeu de
+validation est formé des 999~premières phrases de \texttt{dev}. L'évaluation porte sur les 500~premières phrases de trois jeux : \texttt{test\_in} (dans le domaine),
+\texttt{test\_in\_norm} (les mêmes phrases, normalisées) et \texttt{test\_ood} (hors domaine, issu de Jeli) ; le détail des découpages est au chapitre~\ref{chap:donnees}.
+Les expériences en blocs utilisent un sous-ensemble de 10~\% de \texttt{train\_bay} (3\,681~paires avant filtrage des phrases dépassant la longueur maximale), tiré aléatoirement sans remise selon la graine du bloc par sous-échantillonnage emboîté : le sous-ensemble est identique pour toutes les variantes d'un même bloc et change d'un bloc à l'autre.
+
+%==============================================================
 \section{Modèle et entraînement}
 Nous ajustons NLLB-200 distillé à 600~millions de paramètres \parencite{nllb2024}, dont nous avons réduit
-le vocabulaire aux pièces utilisées par nos données. Le texte d'entrée est formé de la balise de langue,
-des mots et du symbole de fin de phrase. Le modèle est entraîné dans le sens français$\to$bambara avec
-10~\% des données d'entraînement (chapitre~\ref{chap:donnees}).
+le vocabulaire aux 20\,012~pièces utilisées par nos données (615~millions de paramètres avant réduction, 373~millions après). Le texte d'entrée est formé de la balise de langue,
+des mots et du symbole de fin de phrase. Le modèle est entraîné dans le sens français$\to$bambara.
 
-Paramètres : optimiseur AdamW, taux d'apprentissage $10^{-4}$, 50~pas de montée, lissage des étiquettes
-de 0,1, lots d'au plus 800~mots, arrêt anticipé avec patience de~2.
-% TODO : nombre d'époques (5 ; 1 pour l'étude de durée), taille réelle du sous-ensemble, version des
-%        bibliothèques, matériel (Colab, GPU).
+Toutes les couches de l'encodeur et du décodeur sont ajustées (353~millions de paramètres sur 373~millions) ; les plongements restent figés. Paramètres : optimiseur AdamW, taux d'apprentissage $10^{-4}$, 50~pas de
+montée, lissage des étiquettes de 0,1, écrêtage du gradient à 1,0, lots d'au plus 800~sous-mots (longueur maximale de 128~sous-mots), sans accumulation du gradient, arrêt anticipé avec patience de~2.
+L'entraînement dure cinq époques pour les blocs à 10~\% des données et une époque pour l'étude de durée et pour les entraînements à 100~\%. La liste complète des paramètres, les versions des
+bibliothèques et le matériel sont en annexe~\ref{app:repro}.
+
 Décodage : recherche en faisceau de largeur~4, sans répétition de trigrammes, sur les 500~premières
-phrases de chaque jeu d'évaluation.
+phrases de chaque jeu d'évaluation. La qualité est mesurée par le chrF++ \parencite{popovic2017}, calculé avec \texttt{sacrebleu} \parencite{post2018}.
 
 %==============================================================
 \section{Insertion de l'information grammaticale}
-Chaque mot est suivi (ou précédé) de sa classe grammaticale, codée par une lettre, directement dans le texte
-d'entrée ; nous parlons d'étiquettes \emph{intercalées}. Nous comparons trois formats : \emph{compact}
+Chaque mot bambara est suivi (ou précédé) de sa classe grammaticale, codée par une lettre parmi onze classes (annexe~\ref{app:repro}), directement dans le texte ; nous parlons d'étiquettes \emph{intercalées}.
+Dans le sens principal français$\to$bambara (méthode \texttt{interleaved}), les étiquettes portent sur la phrase \emph{cible} bambara, suivant le principe d'intercalation côté cible \parencite{nadejde2017,sanchezcartagena2020} ; elles sont ensuite retirées de la sortie générée avant le calcul du chrF++. Dans les essais complémentaires bambara$\to$français (méthode \texttt{tags\_input}), les étiquettes sont insérées côté \emph{source}, dans la phrase bambara d'entrée \parencite{sennrich2016}, à l'entraînement comme à l'évaluation.
+
+Nous comparons trois formats : \emph{compact}
 (\texttt{mot|N}), \emph{préfixe} (\texttt{N|mot}) et \emph{espace} (\texttt{mot |N}). Le format compact est
-exactement réversible, et la ponctuation n'est pas étiquetée.
-% TODO : exemple concret (une phrase française, sa forme étiquetée) ; décrire la contrainte de non-répétition
-%        adaptée aux étiquettes ; citer \textcite{sennrich2016} pour l'idée d'enrichir l'entrée de traits.
+exactement réversible (le retrait des étiquettes restitue le texte brut caractère pour caractère), et la ponctuation n'est pas étiquetée.
+
+À titre d'illustration, la phrase bambara \emph{N bɛ taa sugu la} (« je vais au marché ») devient en format compact : \texttt{N|R bɛ|X taa|V sugu|N la|P}
+(pronom, auxiliaire, verbe, nom, postposition, selon le codage \texttt{PRON=R}, \texttt{AUX=X}, \texttt{VERBE=V}, \texttt{NOM=N}, \texttt{POSTP=P}).
+Lors du décodage de la méthode intercalée, un processeur de logits dédié (\texttt{TagAwareNoRepeat}) applique le blocage des répétitions de trigrammes en ignorant les jetons d'étiquettes, afin que la répétition normale de catégories grammaticales ne pénalise pas la génération.
+
+Les étiquettes proviennent de plusieurs sources (chapitre~\ref{chap:donnees}) : expertes (CorBaMa), par règles, bruitées à 10, 30 et 50~\%, ainsi que trois contrôles sans information
+grammaticale : une étiquette \emph{constante} (la même pour tous les mots), une étiquette de \emph{hachage} (fonction du mot, donc cohérente mais arbitraire) et une étiquette \emph{aléatoire}.
+Nous avons aussi testé un apprentissage multitâche (\texttt{multitask}), où les textes restent inchangés et une tête auxiliaire prédit les étiquettes.
 
 %==============================================================
 \section{Protocole expérimental}
 \subsection{Blocs et sessions}
 Les scores d'un même entraînement varient d'environ un point d'une session de calcul à l'autre, pour
-un code et une graine identiques (cause non identifiée). Nous comparons donc les variantes seulement
+un code et une graine identiques (section~\ref{sec:session}) ; trois facteurs possibles, non séparables ici, sont la révision du jeu de données, la construction de la liste de jetons du vocabulaire et le
+matériel. Nous comparons donc les variantes seulement
 à l'intérieur d'un \emph{bloc} : une graine, toutes les variantes entraînées l'une après l'autre dans la
-même session. Si une session s'interrompt, le bloc entier est refait.
+même session. Si une session s'interrompt, les lignes de cette graine sont supprimées et le bloc entier est refait.
 
 \subsection{Expériences}
-% TODO : tableau récapitulatif : expérience / variantes / graines / nombre de blocs
-%   - format et coût (1 et 5 époques)
-%   - dose-réponse : expert, règles v1, bruit 30
-%   - contrôles sans grammaire : expert, constante, hachage
+Le tableau~\ref{tab:plan} résume les expériences en blocs (toutes au format compact).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{p{3.6cm}p{2.3cm}p{5.5cm}p{1.9cm}}
+\toprule
+Expérience & Graines & Variantes comparées à la baseline & Blocs \\
+\midrule
+Session (\texttt{sess}) & 0 à 4 & étiquettes expertes, aléatoires & 5 \\
+Dose-réponse (\texttt{dose}) & 5 à 9 & expertes, règles v1, bruit à 30~\% & 5 \\
+Contrôles (\texttt{ctrl}) & 10 à 14 & expertes, constante, hachage & 5 \\
+Durée : une époque & 0 à 4 & expertes (0 à 4), aléatoires (0 à 3) & 5 (4 aléat.) \\
+\bottomrule
+\end{tabular}
+\caption{Expériences en blocs (10~\% des données, format compact). Cinq époques, sauf la dernière ligne (une époque, où la variante aléatoire couvre quatre blocs, graines 0 à 3). La comparaison expert $-$ baseline porte sur les 15~blocs à cinq époques.}
+\label{tab:plan}
+\end{table}
+
+Des essais complémentaires, hors protocole strict, sont décrits au chapitre~\ref{chap:resultats} : comparaison des formats (campagne du 30~novembre, trois graines), entraînements à 100~\% des
+données et sens bambara$\to$français.
 
 \subsection{Statistiques}
 Pour chaque bloc, nous calculons l'écart de chrF++ entre deux variantes. Nous regroupons les écarts de tous
 les blocs et testons si leur moyenne diffère de zéro par un test~$t$ apparié, avec $n-1$ degrés de
 liberté \parencite{dror2018} ; l'intervalle de confiance à 95~\% se déduit de la loi de Student. Un
-résultat est dit \emph{net} lorsque cet intervalle exclut zéro.
+résultat est dit \emph{net} lorsque cet intervalle exclut zéro. Le rééchantillonnage des phrases de test (\emph{bootstrap}) est une alternative classique \parencite{koehn2004}, que nous n'avons pas employée.
 Limites : les graines ne font varier que le sous-ensemble d'entraînement et l'initialisation, pas
 l'échantillonnage des phrases de test ; l'incertitude due à ce dernier n'est donc pas comprise. Avec
 plus de quarante comparaisons, environ deux résultats « nets » sont attendus par hasard au seuil de 5~\%.
-% TODO : citer \textcite{koehn2004} si on mentionne le rééchantillonnage comme alternative.

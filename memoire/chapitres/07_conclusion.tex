@@ -1,2 +1,43 @@
-\chapter{Conclusion}
-% A détailler.
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\label{chap:conclusion}
+
+Ce mémoire posait la question suivante : faire produire au modèle la classe grammaticale de chaque mot bambara, en même temps que la traduction, améliore-t-il la traduction automatique du
+français vers le bambara, dans quelles conditions et à quel coût ? Pour y répondre, nous avons ajusté un modèle multilingue préentraîné (NLLB-200 distillé)
+sur Bayelemabaga avec des étiquettes morphosyntaxiques expertes issues du CorBaMa, intercalées côté cible, et nous les avons comparées à des contrôles sans information grammaticale
+(étiquette constante, arbitraire et aléatoire), à des étiquettes de qualité dégradée, et à plusieurs formats d'insertion. Les comparaisons ont été faites par
+blocs, pour neutraliser une variation d'environ un point entre sessions de calcul, que nous avons mise en évidence.
+
+\section*{Ce que nous avons établi}
+
+\begin{itemize}
+\item Avec 10~\% des données et cinq époques, les étiquettes expertes donnent un petit gain par rapport à la baseline (de $+0{,}26$ à $+0{,}57$ point de chrF++),
+net sur deux jeux de test sur trois, de l'ordre de la moitié de l'écart-type entre graines.
+\item Ce gain ne se distingue pas de celui d'une étiquette constante, sans aucune information grammaticale, et il ne croît pas avec la qualité des étiquettes. Nos mesures ne
+montrent donc pas que le contenu grammatical explique le gain ; elles ne permettent pas non plus de l'exclure.
+\item L'insertion d'étiquettes dégrade la traduction à une époque d'entraînement (de $0{,}7$ à $1{,}6$ point) et ce coût disparaît à cinq époques ;
+le format préfixe est nettement le plus mauvais.
+\item À 100~\% des données et une époque, nous ne voyons aucune différence entre la baseline, l'insertion d'étiquettes et l'apprentissage multitâche.
+\item Un modèle préentraîné ajusté (jusqu'à $26{,}3$ points sur \texttt{test\_in}) dépasse très largement un Transformer entraîné de zéro ($11{,}0$ points), et
+progresse de $3{,}9$ points sur le modèle non ajusté.
+\end{itemize}
+
+La réponse à notre question est donc nuancée : dans nos conditions, la grammaire explicite n'a pas montré d'avantage que l'on puisse attribuer à son contenu, et
+elle a un coût tant que l'entraînement est court. Ce résultat est négatif ou nul sur le point central, et nous le présentons comme tel.
+
+\section*{Ce que nous avons produit}
+
+Au-delà des résultats, le projet livre des éléments réutilisables : un protocole de comparaison par blocs avec intervalles de confiance ; des découpages de données
+identifiés par leur empreinte, qui évitent la dérive du jeu de données public ; des scripts de génération d'étiquettes dégradées et de contrôles ; et une application de démonstration
+(chapitre~\ref{chap:application}) qui sert le modèle et présente les résultats.
+
+\section*{Limites et suite}
+
+Les limites sont détaillées au chapitre~\ref{chap:discussion} : évaluation sur 500 phrases par jeu, un seul modèle et un seul jeu d'étiquettes, peu de blocs pour les contrôles, absence
+d'évaluation humaine, origine des étiquettes en cours de confirmation et variation entre sessions de cause inconnue. La suite la plus utile serait d'augmenter le nombre de blocs pour
+trancher entre étiquettes expertes et étiquette constante, d'ajouter des contrôles qui séparent la présence d'un symbole de sa position, d'évaluer avec des locuteurs, et de refaire l'étude
+avec un entraînement plus long sur la totalité des données.
+
+Pour une langue peu dotée comme le bambara, notre étude suggère que l'effort le plus rentable se situe, à ce stade, dans le préentraînement multilingue, la quantité et la qualité
+des données parallèles, plus que dans l'ajout d'information grammaticale.
+% TODO : relire cette dernière phrase avec M. Coulibaly : elle va un peu plus loin que les mesures (aucune expérience n'a comparé « plus de données » à « étiquettes »).

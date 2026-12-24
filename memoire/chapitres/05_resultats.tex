@@ -1,172 +1,251 @@
 \chapter{Résultats}
 \label{chap:resultats}
 
-Ce chapitre présente les résultats de nos expériences, du plus général (la qualité du modèle de départ) au plus
-précis (l'effet des étiquettes grammaticales, de leur qualité et de leur format). Il décrit les chiffres ; leur
-interprétation, et les limites qui s'y attachent, font l'objet du chapitre~\ref{chap:discussion}.
+Ce chapitre rapporte les mesures, sans les interpréter plus que nécessaire ; la discussion, avec ses hypothèses et
+ses limites, est au chapitre~\ref{chap:discussion}. Tous les scores sont des chrF++ dans le sens français~$\to$~bambara,
+calculés sur les 500 premières phrases de chaque jeu de test, avec un faisceau de largeur~4 et l'interdiction de
+répéter un trigramme (voir le chapitre~\ref{chap:methodo}).
 
-%==============================================================
 \section{Comment lire les résultats}
-Tous les scores sont des chrF++ \parencite{popovic2017} pour la traduction français$\to$bambara, calculés sur les
-500~premières phrases de chacun des trois jeux d'évaluation : \texttt{test\_in} (dans le domaine),
-\texttt{test\_in\_norm} (mêmes phrases, normalisées) et \texttt{test\_ood} (hors domaine). Les trois jeux ne sont pas
-indépendants : \texttt{test\_in\_norm} reprend les phrases de \texttt{test\_in}.
 
-Sauf indication contraire, les expériences utilisent 10~\% des données d'entraînement. Comme les scores d'un même
-entraînement varient d'environ un point d'une session de calcul à l'autre (section~\ref{sec:session}), nous ne comparons
-que des variantes entraînées dans le même bloc (une graine, une session), et nous présentons des
-\emph{écarts} appariés. Chaque écart est une moyenne sur $n$~blocs, accompagnée d'un intervalle de confiance à
-95~\% (test~$t$ de Student, $n-1$ degrés de liberté, chapitre~\ref{chap:methodo}). Nous disons qu'un écart est
-\emph{net} lorsque cet intervalle exclut zéro. Avec peu de blocs, les intervalles sont larges : un écart non net ne
-prouve pas l'absence d'effet.
+Trois jeux de test sont utilisés. \texttt{test\_in} est le test dans le domaine (Bayelemabaga).
+\texttt{test\_in\_norm} reprend les mêmes phrases, normalisées : il ne constitue donc pas un jeu indépendant, mais
+vérifie que le résultat ne dépend pas de la graphie. \texttt{test\_ood} est le test hors domaine, issu de Jeli (langue
+orale) ; aucun modèle n'a vu de texte de Jeli pendant l'entraînement.
 
-%==============================================================
-\section{Point de départ : NLLB-200 avant et après ajustement}
-Le tableau~\ref{tab:depart} compare NLLB-200 distillé sans ajustement et le même modèle ajusté sur la totalité des
-données d'entraînement, sans étiquettes (c'est le modèle utilisé dans l'application de démonstration).
-L'ajustement apporte environ +3,9, +3,7 et +1,2 points sur les trois jeux ; le gain est donc net dans le domaine
-d'entraînement et nettement plus faible hors domaine.
+Les écarts entre variantes sont toujours calculés à l'intérieur d'un \emph{bloc} : une graine, toutes les variantes
+entraînées dans la même session de calcul, ce qui élimine la variation entre sessions (section~\ref{sec:session}). On
+rapporte la moyenne des écarts appariés et un intervalle de confiance à 95~\% (loi de Student, $n-1$ degrés de
+liberté, $n$ étant le nombre de blocs). Un écart est dit \emph{net} lorsque cet intervalle exclut~0. Une
+quarantaine de comparaisons sont présentées : au seuil de 5~\%, environ deux résultats nets peuvent être de faux
+positifs. L'incertitude due au choix des 500 phrases de test n'est pas incluse dans les intervalles.
+
+\section{Point de départ}
+
+Le tableau~\ref{tab:depart} situe les scores absolus. Sans ajustement, NLLB-200 distillé obtient environ 22,4 points sur les
+deux jeux dans le domaine. L'ajustement sur 10~\% des données pendant cinq époques apporte environ $1{,}7$ point ; sur
+la totalité des données d'entraînement (une époque), environ $3{,}9$ points sur \texttt{test\_in}. Le gain hors domaine est plus
+faible ($+1{,}2$ point). Un Transformer entraîné de zéro sur les mêmes phrases reste très en
+dessous (de l'ordre de 10 points) : le modèle pré-entraîné est indispensable à ce niveau de ressources. Sur les 15 blocs à 10~\%,
+l'écart-type de la baseline entre graines vaut environ $0{,}43$ point sur \texttt{test\_in}.
 
 \begin{table}[ht]\centering\small
-\begin{tabular}{lrrr}
+\begin{tabular}{>{\raggedright\arraybackslash}p{7.2cm}rrr}
 \toprule
 Modèle & \texttt{test\_in} & \texttt{test\_in\_norm} & \texttt{test\_ood} \\
 \midrule
 NLLB-200 distillé, sans ajustement & 22,43 & 22,39 & 30,42 \\
-NLLB-200 distillé, ajusté (100~\% des données) & 26,33 & 26,11 & 31,65 \\
+Ajusté, 10~\% des données, 5 époques (moyenne de 15 blocs) & 24,15 & 24,10 & 30,57 \\
+Ajusté, 100~\% des données, 1 époque (graine 0, Colab) & 26,29 & 25,94 & 31,57 \\
+Ajusté, 100~\% (poids local du site, réévalué) & 26,33 & 26,11 & 31,65 \\
+Transformer entraîné de zéro (7,6~M de paramètres, 12 époques) & 10,98 & 9,50 & 7,35 \\
 \bottomrule
 \end{tabular}
-\caption{Scores chrF++ de départ (500~phrases par jeu, faisceau de largeur~4, sans répétition de trigrammes).}
+\caption{Scores chrF++ de départ (500~phrases par jeu, faisceau de largeur~4, sans répétition de trigrammes).
+Les données d'entraînement sont celles de Bayelemabaga ; \texttt{test\_ood} est issu de Jeli. Les deux lignes à 100~\%
+sont deux évaluations d'un entraînement d'une époque (36\,799 paires) : l'une sur Colab (protocole homogène avec les autres
+exécutions à 100~\%), l'autre sur le poids local déployé dans l'application. Le Transformer de zéro est évalué sur les mêmes 500 phrases
+(36\,746 paires d'entraînement).}
 \label{tab:depart}
 \end{table}
-% TODO : ajouter la ligne « Transformer entraîné de zéro » (8,86 / 8,07 / 7,36) UNIQUEMENT après avoir vérifié que
-%        ce modèle (results/scratch) a été entraîné sur les mêmes données et évalué sur les mêmes 500 phrases.
-% TODO : ajouter le score de la baseline à 10~\% des données et 5 époques (valeur de référence des écarts).
 
-%==============================================================
-\section{Effet des étiquettes grammaticales expertes}
-Le tableau~\ref{tab:consolide} regroupe tous les écarts mesurés avec 10~\% des données ; la
-figure~\ref{fig:foret} en donne la vue d'ensemble pour les variantes à cinq époques.
-Avec les étiquettes expertes insérées au format compact (\texttt{mot|N}), l'écart à la baseline est de
-$+0{,}26$ point sur \texttt{test\_in} (intervalle $[-0{,}01\,;\,+0{,}52]$, non net), $+0{,}57$ sur \texttt{test\_in\_norm}
-($[+0{,}40\,;\,+0{,}74]$) et $+0{,}49$ sur \texttt{test\_ood} ($[+0{,}22\,;\,+0{,}75]$), soit $n=15$ blocs. Le gain est
-donc petit, de l'ordre de 0,3 à 0,6 point, et net sur deux jeux sur trois.
+\section{Les étiquettes expertes aident-elles ?}
 
-\begin{table}[ht]\centering\footnotesize
-\input{tableaux/tableau_consolide.tex}
-\caption{Écarts de chrF++ appariés par blocs (moyenne, intervalle de confiance à 95~\%). En gras : l'intervalle exclut
-zéro. Plus de quarante comparaisons sont réalisées : environ deux résultats « nets » sont attendus par hasard.}
+Avec 10~\% des données et cinq époques, les étiquettes expertes (format compact) améliorent la baseline de
+$+0{,}26$ point sur \texttt{test\_in} (intervalle $[-0{,}01\,;\,+0{,}52]$, non net), de $+0{,}57$ sur
+\texttt{test\_in\_norm} ($[+0{,}40\,;\,+0{,}74]$, net) et de $+0{,}49$ sur \texttt{test\_ood} ($[+0{,}22\,;\,+0{,}75]$, net),
+sur 15 blocs (tableau~\ref{tab:consolide}, figure~\ref{fig:foret}). Le gain est donc petit, de l'ordre de la moitié de
+l'écart-type entre graines, et net sur deux jeux sur trois ; \texttt{test\_in\_norm} reprenant les phrases de
+\texttt{test\_in}, ces deux jeux ne constituent pas deux confirmations indépendantes.
+
+\begin{table}[ht]\centering\small
+\resizebox{\linewidth}{!}{\input{tableaux/tableau_consolide.tex}}
+\caption{Écarts de chrF++ appariés par blocs (moyenne, IC 95~\% par $t$ de Student, $n-1$ ddl). En gras : l'IC exclut 0.
+Plus de 40 tests : environ deux faux positifs attendus au seuil de 5~\%.}
 \label{tab:consolide}
 \end{table}
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{fig1_foret.pdf}
-\caption{Écart de chrF++ à la baseline, par variante et par jeu d'évaluation (10~\% des données, cinq époques).
-Chaque losange est une moyenne sur $n$ blocs, la barre est l'intervalle de confiance à 95~\% et les points sont les blocs.
-Une variante dont la barre ne coupe pas zéro est nettement différente de la baseline.}
+\caption[Écart de chrF++ à la baseline par variante (10~\% des données, cinq époques)]{Écart de chrF++ à la baseline par variante (10~\% des données, cinq époques) : moyenne et intervalle de
+confiance à 95~\%.}
 \label{fig:foret}
 \end{figure}
 
-%==============================================================
-\section{Contrôles sans information grammaticale}
-Pour savoir si ce gain vient de la grammaire ou du simple fait d'ajouter des jetons, nous avons répété l'expérience
-avec trois types d'étiquettes dépourvues d'information grammaticale. Une étiquette \emph{constante} (« nom » sur tous les
-mots) donne $+0{,}53$, $+0{,}59$ et $+0{,}70$ point ($n=5$ ; net sur \texttt{test\_in\_norm} seulement) : un gain du même
-ordre que celui des étiquettes expertes. L'écart entre étiquettes expertes et constante n'est net sur aucun jeu
-($-0{,}22$, $+0{,}23$ et $+0{,}07$ point) ; nous n'avons donc pas mis en évidence d'avantage des étiquettes
-expertes sur la constante, mais l'équivalence n'est pas démontrée, car les intervalles restent larges
-(jusqu'à $\pm 0{,}65$ point). Une étiquette \emph{arbitraire mais cohérente}, déduite d'une fonction de hachage du mot,
-ne donne aucun gain net ($+0{,}06$, $+0{,}12$ et $+0{,}42$) ; les étiquettes expertes lui sont nettement supérieures
-sur \texttt{test\_in} ($+0{,}25$) et \texttt{test\_in\_norm} ($+0{,}70$). Enfin, des étiquettes \emph{aléatoires}
-n'apportent rien à cinq époques ($+0{,}03$, $-0{,}02$ et $-0{,}41$, aucun net).
-La constante est nettement meilleure que le hachage sur \texttt{test\_in} et \texttt{test\_in\_norm}
-($+0{,}47$ dans les deux cas).
+\section{Les contrôles : constante, hachage, aléatoire}
 
-%==============================================================
+Pour savoir si le \emph{contenu} grammatical compte, nous comparons les étiquettes expertes à trois contrôles
+(cinq blocs chacun).
+
+\begin{itemize}
+\item \textbf{Étiquette aléatoire} (tirée sans lien avec le mot) : aucun écart net par rapport à la baseline
+($+0{,}03$, $-0{,}02$, $-0{,}41$ sur les trois jeux).
+\item \textbf{Étiquette arbitraire mais cohérente} (hachage du mot : un même mot reçoit toujours la même étiquette) :
+aucun écart net non plus ($+0{,}06$, $+0{,}12$, $+0{,}42$).
+\item \textbf{Étiquette constante} (la même étiquette après chaque mot, sans aucune information) :
+$+0{,}53$ ($[-0{,}13\,;\,+1{,}18]$), $+0{,}59$ ($[+0{,}03\,;\,+1{,}15]$, net) et $+0{,}70$ ($[-0{,}24\,;\,+1{,}64]$).
+\end{itemize}
+
+Les étiquettes expertes ne se distinguent pas nettement de la constante : l'écart expert $-$ constante vaut
+$-0{,}22$, $+0{,}23$ et $+0{,}07$ point, aucun net, avec des demi-largeurs d'intervalle pouvant atteindre environ
+$0{,}65$ point. Avec cinq blocs, nous ne pouvons donc ni affirmer que les deux se valent, ni écarter une différence
+de l'ordre de quelques dixièmes de point. Les étiquettes expertes dépassent en revanche le hachage ($+0{,}25$, $+0{,}70$,
+$+0{,}34$ ; net sur les deux premiers jeux) et l'aléatoire ($+0{,}24$, $+0{,}42$, $+0{,}89$ ; net sur \texttt{test\_ood}).
+La constante dépasse le hachage de $+0{,}47$, $+0{,}47$ et $+0{,}28$ point (net sur les deux premiers jeux).
+
 \section{Qualité des étiquettes}
-Pour étudier l'effet de la qualité, nous avons remplacé les étiquettes expertes par des étiquettes moins fidèles : un
-étiqueteur à règles (65~\% d'accord avec la référence, tableau~\ref{tab:accord}) et des étiquettes dégradées par un
-bruit aléatoire (50~\% d'accord). Les écarts à la baseline sont $+0{,}39$, $+0{,}44$ et $+0{,}59$ point pour les
-règles (nets sur les trois jeux) et $+0{,}46$, $+0{,}51$ et $+0{,}25$ pour les étiquettes bruitées (net sur
-\texttt{test\_in\_norm}). Ils ne sont pas plus faibles que ceux des étiquettes expertes : sur \texttt{test\_in}, les
-règles et les étiquettes bruitées dépassent même légèrement les étiquettes expertes ($-0{,}21$ et $-0{,}28$ point pour
-l'écart expert moins variante, nets). La figure~\ref{fig:dose} ne montre donc pas de relation dose-réponse entre l'accord des
-étiquettes avec la référence et le gain.
+
+Nous avons dégradé les étiquettes expertes de façon graduée. Les accords avec la référence experte (par mot,
+ponctuation exclue) sont : règles v2 70,0~\%, BiLSTM 68,9~\%, règles v1 65,2~\%, bruit à 10~\% 63,3~\%,
+bruit à 30~\% 49,9~\%, bruit à 50~\% 36,5~\%, aléatoire 9,0~\%. Les variantes règles v1 (65~\%) et
+bruit à 30~\% (50~\% d'accord) ont été entraînées en blocs.
+
+\begin{itemize}
+\item Règles v1 (65~\%) : $+0{,}39$, $+0{,}44$, $+0{,}59$ par rapport à la baseline, net sur les trois jeux.
+\item Bruit à 30~\% (50~\%) : $+0{,}46$, $+0{,}51$ (net), $+0{,}25$.
+\item Experts (100~\%) : $+0{,}26$, $+0{,}57$, $+0{,}49$.
+\end{itemize}
+
+Le gain ne croît donc pas avec l'accord : les étiquettes à 65~\% d'accord font au moins aussi bien que les étiquettes
+expertes (expert $-$ règles v1 : $-0{,}21$ net, $+0{,}06$, $-0{,}39$ ; expert $-$ bruit à 30~\% : $-0{,}28$ net, $-0{,}01$, $-0{,}05$),
+et seules les étiquettes presque entièrement aléatoires (9~\%) ne donnent rien. Il n'y a pas de relation dose-réponse
+visible (figure~\ref{fig:dose}).
 
 \begin{figure}[ht]\centering
-\includegraphics[width=\linewidth]{fig3_dose_reponse.pdf}
-\caption{Gain de chrF++ selon l'accord des étiquettes avec la référence experte (10~\% des données, cinq époques). Les
-lignes horizontales donnent les contrôles sans information (constante, hachage). Si la grammaire aidait, le gain
-croîtrait avec l'accord.}
+\includegraphics[width=.85\linewidth]{fig3_dose_reponse.pdf}
+\caption{Écart à la baseline selon l'accord des étiquettes avec la référence experte (10~\% des données, cinq époques).}
 \label{fig:dose}
 \end{figure}
 
-%==============================================================
 \section{Durée d'entraînement et coût du format}
-Avec une seule époque d'entraînement, l'insertion d'étiquettes coûte cher (figure~\ref{fig:duree}) : les étiquettes expertes
-font perdre $0{,}92$, $0{,}68$ et $1{,}55$ point ($n=5$, nets), et les étiquettes aléatoires $1{,}58$, $1{,}37$ et $1{,}92$
-point ($n=4$, nets). L'avantage des étiquettes expertes sur les aléatoires est de $+0{,}59$, $+0{,}68$ et $+0{,}38$ point (net
-sur \texttt{test\_in\_norm} seulement). À cinq époques, ce coût disparaît pour les deux types d'étiquettes
-(tableau~\ref{tab:consolide}), à l'exception probable des étiquettes aléatoires sur \texttt{test\_ood}
-($-0{,}41$, intervalle large). Le coût du format dépend donc de la durée d'entraînement.
+
+Avec une seule époque, l'insertion d'étiquettes \emph{dégrade} la traduction, que les étiquettes soient
+expertes ou aléatoires. Sur cinq blocs, les étiquettes expertes perdent $0{,}92$, $0{,}68$ et $1{,}55$ point par rapport à la baseline
+(tous nets) ; les étiquettes aléatoires (quatre blocs) perdent $1{,}58$, $1{,}37$ et $1{,}92$ point (tous nets). Les
+étiquettes expertes restent meilleures que les aléatoires ($+0{,}59$, $+0{,}68$ net, $+0{,}38$). À cinq époques,
+ce coût a disparu (section précédente). Le coût de l'insertion de texte supplémentaire est donc
+réel mais transitoire, et il se paie en durée d'entraînement (figure~\ref{fig:duree}).
 
 \begin{figure}[ht]\centering
-\includegraphics[width=\linewidth]{fig2_duree.pdf}
-\caption{Écart à la baseline des étiquettes expertes et aléatoires après une et cinq époques d'entraînement
-(10~\% des données). Le coût observé à une époque s'efface à cinq époques.}
+\includegraphics[width=.85\linewidth]{fig2_duree.pdf}
+\caption{Écart à la baseline à une époque et à cinq époques (10~\% des données).}
 \label{fig:duree}
 \end{figure}
 
-%==============================================================
 \section{Format d'insertion}
-Nous avons comparé trois façons d'écrire l'étiquette dans le texte : compact (\texttt{mot|N}), préfixe (\texttt{N|mot})
-et espace (\texttt{mot |N}). Dans une même session, le format préfixe donne des résultats nettement moins bons que le
-format compact (environ $-2{,}3$ point pour des étiquettes aléatoires) et que le format espace (environ $-0{,}8$ point sur
-\texttt{test\_in} et $-2{,}6$ sur \texttt{test\_ood}) : c'est le plus mauvais des trois. Les différences entre les formats
-compact et espace, et avec une variante à 24~classes plus fines, ne se distinguent pas de la variation d'environ un point
-entre sessions ; ces comparaisons n'ont pas été refaites par blocs et ne permettent pas de conclure.
-% TODO : si possible, donner un tableau des valeurs brutes de cette session (chaque variante, jeu, et valeur).
+\label{sec:format}
 
-%==============================================================
-\section{Autres méthodes d'injection et entraînement complet}
-Deux autres méthodes ont été essayées, avec les étiquettes expertes et 100~\% des données : un apprentissage multitâche
-(prédiction des étiquettes en plus de la traduction) et l'ajout des étiquettes à l'entrée du modèle. Le tableau~\ref{tab:cent}
-donne les valeurs par graine. Aucune différence visible n'apparaît avec la baseline. Ces essais ne sont pas appariés par blocs (les sessions ne sont pas contrôlées) :
-ils sont donnés à titre indicatif.
+Nous avons comparé trois façons d'écrire l'étiquette dans le texte : compact (\texttt{mot|N}), préfixe (\texttt{N|mot})
+et espace (\texttt{mot |N}). Le tableau~\ref{tab:formats} donne les moyennes de trois graines, toutes obtenues dans la même
+campagne d'entraînement (30~novembre ; 10~\% des données, cinq époques).
+Par rapport au format compact, le format préfixe fait perdre environ $1{,}4$, $2{,}0$ et $3{,}7$ points avec des étiquettes expertes,
+et $2{,}3$ points sur \texttt{test\_in} avec des étiquettes aléatoires ; l'écart est bien supérieur à la dispersion entre graines
+(environ $0{,}1$ à $0{,}2$ point au sein d'un format). Le format espace fait perdre environ $0{,}6$, $0{,}9$ et $0{,}6$ point par rapport au format
+compact avec des étiquettes expertes : un écart du même ordre que la variation entre sessions (section~\ref{sec:session}),
+qui ne permet pas de conclure. Le format préfixe est donc le plus mauvais des trois. Dans cette campagne,
+le format compact avec étiquettes expertes est à $-0{,}17$, $-0{,}17$ et $+0{,}23$ point de la baseline.
+Ces essais ont précédé le protocole par blocs strict et n'ont pas été refaits selon ce protocole ; les
+vocabulaires diffèrent légèrement (21\,347 jetons pour le préfixe, 20\,029 pour l'espace, 20\,012 sans étiquettes).
 
 \begin{table}[ht]\centering\small
 \begin{tabular}{llrrr}
 \toprule
-Sens & Méthode & Graine 0 & Graine 1 & Graine 2 \\
+Étiquettes & Format & \texttt{test\_in} & \texttt{test\_in\_norm} & \texttt{test\_ood} \\
 \midrule
-fr$\to$bam & Baseline & -- & 26,29 & 26,35 \\
-fr$\to$bam & Insertion dans le texte (experte) & 26,78 & 26,29 & 26,14 \\
-fr$\to$bam & Multitâche (experte) & 26,40 & 26,25 & 26,34 \\
-\midrule
-bam$\to$fr & Baseline & 25,07 & 25,13 & 25,03 \\
-bam$\to$fr & Étiquettes à l'entrée (experte) & 25,35 & 25,24 & 25,22 \\
-bam$\to$fr & Multitâche (experte) & 25,31 & 24,93 & 24,69 \\
+aucune (baseline) & -- & 25,27 & 25,18 & 31,49 \\
+expertes & compact & 25,10 & 25,02 & 31,72 \\
+expertes & espace & 24,47 & 24,15 & 31,08 \\
+expertes & préfixe & 23,70 & 23,04 & 28,05 \\
+aléatoires & compact & 24,72 & -- & -- \\
+aléatoires & espace & 24,04 & 23,90 & 30,15 \\
+aléatoires & préfixe & 22,41 & 21,55 & 26,39 \\
 \bottomrule
 \end{tabular}
-\caption{chrF++ sur \texttt{test\_in} (500~phrases), 100~\% des données. Résultats indicatifs, non appariés par blocs.}
+\caption{chrF++ moyen sur trois graines (0 à 2), 10~\% des données, cinq époques, 500~phrases par jeu, une seule campagne.
+Les tirets indiquent des valeurs non relevées.}
+\label{tab:formats}
+\end{table}
+% TODO : compléter la ligne « aléatoires, compact » (test_in_norm, test_ood) avec : python verifier_valeurs.py results/nllb_ep5/runs.jsonl
+
+\section{Autres méthodes d'injection, sur 100~\% des données (une époque)}
+
+Avec la totalité des données d'entraînement de Bayelemabaga et une seule époque, nous avons essayé deux méthodes
+dans le sens français~$\to$~bambara : l'insertion d'étiquettes expertes dans le texte, et un apprentissage
+multitâche (le modèle prédit aussi les étiquettes). Le tableau~\ref{tab:cent} donne les scores \texttt{test\_in} de trois graines :
+les moyennes ($26{,}31$ pour la baseline, $26{,}40$ avec insertion, $26{,}33$ avec multitâche) diffèrent de moins de
+$0{,}1$ point, bien moins que la dispersion entre graines (jusqu'à $0{,}6$ point pour l'insertion). Dans le sens
+bambara~$\to$~français (une graine), les écarts à la baseline restent inférieurs à $0{,}4$ point
+avec les étiquettes en entrée ou le multitâche. Nous ne voyons donc pas de différence avec ces méthodes, mais
+trois graines à 100~\% ne permettent pas d'écarter un effet de quelques dixièmes de point.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+fr$\to$bam, \texttt{test\_in} & graine 0 & graine 1 & graine 2 & moyenne \\
+\midrule
+baseline & 26,29 & 26,29 & 26,35 & 26,31 \\
+insertion d'étiquettes expertes & 26,78 & 26,29 & 26,14 & 26,40 \\
+multitâche (étiquettes expertes) & 26,40 & 26,25 & 26,34 & 26,33 \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lrrr}
+\toprule
+bam$\to$fr, graine 0 & \texttt{test\_in} & \texttt{test\_in\_norm} & \texttt{test\_ood} \\
+\midrule
+baseline & 25,07 & 25,13 & 25,03 \\
+étiquettes en entrée & 25,35 & 25,24 & 25,22 \\
+multitâche & 25,31 & 24,93 & 24,69 \\
+\bottomrule
+\end{tabular}
+\caption{chrF++ à 100~\% des données, une époque (500~phrases). Haut : trois graines, \texttt{test\_in}. Bas :
+sens bambara~$\to$~français, une graine, trois jeux.}
 \label{tab:cent}
 \end{table}
-% TODO : valeur de la baseline fr->bam graine 0 (le fichier local donne 27,12 pour une évaluation dont la taille
-%        n'est pas confirmée : ne l'utiliser qu'après vérification).
+% TODO : vérifier dans results/colab/runs.jsonl que les lignes « insertion » et « multitâche » du haut sont bien test_in, graines 0, 1, 2.
 
-%==============================================================
-\section{Variation entre sessions}
+\section{Variation entre sessions de calcul}
 \label{sec:session}
-Un même code et une même graine ne donnent pas toujours le même score d'une session de calcul à l'autre. Lors d'un
-contrôle réalisé sur les graines 0 à 2, la baseline, les étiquettes expertes et les étiquettes aléatoires ont perdu
-respectivement $1{,}12$, $0{,}88$ et $0{,}58$ point par rapport à une session antérieure. La cause n'est pas
-identifiée (une différence de GPU ou de bibliothèques est possible). C'est la raison pour laquelle toutes les comparaisons
-du chapitre sont faites à l'intérieur de blocs. Cette variation est du même ordre que certains des effets étudiés : elle
-rend les comparaisons entre sessions inutilisables.
-% TODO : vérifier le jeu d'évaluation de ces trois valeurs (1,12 correspond à la baseline sur test_in).
 
-\section*{Synthèse du chapitre}
-Sur NLLB-200 distillé avec 10~\% des données, l'insertion d'étiquettes grammaticales produit un petit gain (environ
-0,3 à 0,6 point) que des étiquettes constantes, sans aucune information, reproduisent. La qualité des étiquettes ne se
-traduit pas en gain supplémentaire, et le coût de l'insertion, important à une époque, disparaît à cinq. Ces résultats ne
-montrent pas que le contenu grammatical aide la traduction dans ce cadre.
+Un même code, avec les mêmes graines et les mêmes paramètres, ne donne pas les mêmes scores d'une campagne à l'autre.
+Lors d'un contrôle sur les graines 0 à 2, la baseline, les étiquettes expertes et les étiquettes aléatoires ont perdu
+respectivement $1{,}12$, $0{,}89$ et $0{,}58$ point sur \texttt{test\_in} entre deux campagnes
+(30~novembre et 7~décembre 2026), pour un code, des graines et des paramètres identiques
+(tableau~\ref{tab:session}). Les baselines à 10~\% des trois campagnes de décembre sont, elles, proches
+(24,09, 24,21 et 24,16 sur \texttt{test\_in}). La perte n'est pas la même pour toutes les variantes ; une comparaison
+entre campagnes n'est donc pas fiable à moins d'un point, d'où le protocole par blocs.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Variante & \texttt{test\_in} & \texttt{test\_in\_norm} & \texttt{test\_ood} \\
+\midrule
+baseline & $-1{,}12$ & $-1{,}10$ & $-1{,}12$ \\
+étiquettes expertes (compact) & $-0{,}89$ & $-0{,}56$ & $-0{,}71$ \\
+étiquettes aléatoires (compact) & $-0{,}58$ & $-0{,}74$ & $-0{,}42$ \\
+\bottomrule
+\end{tabular}
+\caption{Variation du chrF++ moyen (graines 0 à 2, 10~\% des données, cinq époques) entre la campagne du 30~novembre et
+celle du 7~décembre 2026.}
+\label{tab:session}
+\end{table}
+
+La cause n'est pas identifiée. Trois facteurs ont changé entre les campagnes et ne peuvent pas être séparés avec les
+données disponibles : la révision du jeu de données chargé (le dépôt public a été modifié le 7~décembre 2026 et les
+premières campagnes le chargeaient sans le figer), la construction de la liste de jetons conservés du vocabulaire, et
+le matériel et les versions de bibliothèques utilisés. Les découpages locaux, identifiés par leur empreinte
+(annexe~\ref{app:repro}), ont été utilisés ensuite.
+
+\section{Synthèse}
+
+\begin{itemize}
+\item Avec 10~\% des données et cinq époques, les étiquettes expertes donnent un petit gain ($+0{,}26$ à $+0{,}57$ point),
+net sur deux jeux de test sur trois, de l'ordre de la moitié de l'écart-type entre graines.
+\item Ce gain n'est pas distinguable de celui d'une étiquette constante, qui ne contient aucune information grammaticale, et il ne croît pas avec
+la qualité des étiquettes : ces mesures ne montrent pas que le \emph{contenu} grammatical aide.
+\item L'insertion d'étiquettes dégrade la traduction à une époque (de $0{,}7$ à $1{,}6$ point) ; ce coût disparaît à cinq époques.
+\item Le format préfixe est nettement le plus mauvais ; les formats compact et espace ne se distinguent pas de façon fiable.
+\item À 100~\% des données et une époque, aucune différence visible n'apparaît avec l'insertion ou le multitâche, dans les deux sens.
+\item Les scores varient d'environ un point d'une campagne à l'autre : seules les comparaisons en bloc sont interprétables.
+\end{itemize}

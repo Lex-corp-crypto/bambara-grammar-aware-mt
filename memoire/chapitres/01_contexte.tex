@@ -73,8 +73,9 @@ soit environ 95~\% et 5~\%), dont environ 29~heures proviennent du jeu Bambara-A
 Jeli-ASR-RMAI. La version 1.0.1 a supprimé la plupart des signes de ponctuation et normalisé les
 transcriptions ; la licence est CC-BY~4.0.
 
-Nous n'utilisons que le texte de ce jeu : notre sous-corpus \emph{jeli} compte 24\,632~phrases dans les
-découpages d'entraînement. Comme il s'agit de transcriptions de parole, il se distingue du texte écrit de
+Dans nos expériences, le texte de Jeli ne sert pas à l'entraînement : il fournit le jeu de test hors
+domaine (1\,381~phrases) ; un sous-ensemble de 24\,632~phrases existe mais n'est pas utilisé pour les
+modèles de traduction. Comme il s'agit de transcriptions de parole, il se distingue du texte écrit de
 Bayelemabaga par sa ponctuation réduite et sa normalisation.
 % TODO : confirmer avec Yacouba Diarra que ces 24 632 phrases sont un sous-ensemble de ce jeu
 %        (pourquoi 24 632 et non 33 643), comment les auteurs doivent être cités (auteurs, année),
@@ -89,7 +90,7 @@ Nature & Texte parallèle français--bambara & Audio bambara, transcriptions et 
 Taille & 46\,976~phrases (version~1.0.1) & 33\,643~échantillons, environ 32,5~h \\
 Origine & Corpus Bambara de Référence ; 231~sources \parencite{tapo2025} & Bambara-ASR et manifeste Jeli, révisés \\
 Licence & CC-BY-SA~4.0 (à revérifier) & CC-BY~4.0 \\
-Dans notre travail & Phrases du français et du bambara & Phrases transcrites (24\,632~dans l'entraînement) \\
+Dans notre travail & Phrases du français et du bambara & Test hors domaine (oral) \\
 \bottomrule
 \end{tabular}
 \caption{Les deux corpus de traduction utilisés. Sources : \textcite{tapo2025} et fiches des jeux de données

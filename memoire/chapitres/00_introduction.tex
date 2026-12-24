@@ -2,10 +2,88 @@
 \chapter*{Introduction Générale}
 \addcontentsline{toc}{chapter}{Introduction Générale}
 \section*{1. Contexte et justification}
-% bambara, ressources rares, intérêt de la traduction
-\section*{2. Problématique}
-% la grammaire explicite aide-t-elle ? conditions ? coût ?
-\section*{3. Objectifs}
-\subsection*{a) Objectif général} % chktex 9 chktex 10
-\subsection*{b) Objectifs spécifiques} % chktex 9 chktex 10
-\section*{4. Structure du mémoire}
+
+Le bambara (\emph{bamanankan}) est la langue la plus répandue au Mali. D'après le cinquième recensement général de la population et de l'habitat, réalisé en 2022,
+49,9~\% de la population déclare le bambara comme langue maternelle et 57,8~\% comme langue la plus parlée \parencite{instat2022}.
+C'est aussi la langue de communication entre communautés, du marché, de la radio et d'une partie de l'administration. Pourtant, elle est peu présente
+dans les outils numériques : les services de traduction automatique courants la couvrent mal, ou pas du tout, et la plupart des contenus en ligne (santé, éducation, droit, information) n'existent qu'en français.
+Pour un locuteur qui ne lit pas le français, cette absence est un obstacle concret d'accès à l'information.
+% TODO : vérifier les pourcentages et le tableau cités dans instat2022 (tableau 3.01, p. 25 ; résumé, p. IX).
+
+La traduction automatique neuronale a beaucoup progressé, mais elle dépend de grandes quantités de textes parallèles \parencite{haddow2022}. Le bambara est une langue
+\emph{peu dotée} : les plus grands corpus parallèles publics français--bambara comptent quelques dizaines de milliers de paires de phrases (environ 47\,000 pour
+Bayelemabaga \parencite{tapo2025}), contre des millions pour les langues européennes. Des modèles multilingues massifs, comme NLLB-200 \parencite{nllb2024}, incluent le bambara
+et constituent un point de départ, mais leur qualité reste limitée pour cette langue, et l'ajustement fin sur des données locales apporte un gain net (chapitre~\ref{chap:resultats}).
+
+Dans ce contexte, une question se pose : peut-on tirer parti de ce que l'on sait de la \emph{grammaire} du bambara pour mieux traduire avec peu de données ?
+Le bambara a des particularités bien décrites : une langue à tons, un ordre des mots rigide, des postpositions plutôt que des prépositions, et surtout un système de
+petits marqueurs prédicatifs (aspect, temps, négation) placés avant le verbe, qui portent une grande part du sens \parencite{aplonova2018}. Pour les langues bien dotées, des travaux ont montré
+que l'information linguistique, comme la classe grammaticale de chaque mot, peut améliorer la traduction, soit en l'ajoutant à l'entrée du modèle \parencite{sennrich2016},
+soit en demandant au modèle de la produire en même temps que la traduction \parencite{nadejde2017}, mais les résultats sont inégaux selon les langues et les configurations.
+Pour le bambara, la question reste largement ouverte, et nous disposons d'un corpus annoté en classes
+grammaticales, le CorBaMa, fourni par RobotsMali, qui permet de la poser avec des étiquettes de bonne qualité.
+
+L'intérêt de ce travail est double. Du point de vue \emph{scientifique}, il s'agit de mesurer, avec un protocole contrôlé, si l'information grammaticale aide la traduction automatique
+d'une langue peu dotée, dans quelles conditions et à quel prix. Du point de vue \emph{pratique}, un modèle de traduction français--bambara, même imparfait, est utile à la diffusion
+de l'information, et sert de base à des travaux futurs ; nous l'accompagnons d'une application de démonstration (chapitre~\ref{chap:application}).
+
+\section*{2. Problématique et objectifs}
+\phantomsection
+\makeatletter\def\@currentlabel{2}\makeatother
+\label{sec:problematique}
+
+Les systèmes de traduction automatique neuronale apprennent la grammaire de façon implicite, à partir de
+millions de phrases. Pour le bambara, on dispose de quelques dizaines de milliers de paires de phrases avec le français :
+l'apprentissage implicite a peu de données. Une idée naturelle est alors de \emph{fournir la grammaire} au modèle. Deux manières existent :
+annoter les mots de la phrase d'entrée avec leur classe grammaticale, ou demander au modèle de produire, pour chaque mot qu'il génère, sa classe grammaticale
+(nom, verbe, postposition, etc.) avant de la retirer de la traduction finale. Nous étudions surtout la seconde, dans le sens français~$\to$~bambara, parce que
+les étiquettes expertes dont nous disposons décrivent des mots bambara ; la première est essayée dans le sens inverse, bambara~$\to$~français.
+Cette idée est ancienne pour les langues bien dotées, avec des résultats mitigés ; elle est peu étudiée pour le bambara,
+une langue à tons, aux marqueurs verbaux nombreux et à l'ordre des mots rigide.
+
+Notre question centrale est la suivante :
+
+\begin{quote}
+\emph{Faire produire au modèle la classe grammaticale de chaque mot bambara en même temps que la traduction (étiquettes morphosyntaxiques intercalées côté cible) améliore-t-il la
+traduction automatique du français vers le bambara, dans quelles conditions, et à quel coût ?}
+\end{quote}
+
+Nous la décomposons en quatre questions précises.
+
+\begin{description}
+\item[Q1. Effet.] Un modèle de traduction préentraîné, ajusté pour produire des étiquettes grammaticales expertes intercalées dans la phrase bambara, traduit-il
+mieux que le même modèle ajusté sans étiquettes ?
+\item[Q2. Contenu ou simple présence.] Si un gain apparaît, vient-il du \emph{contenu} grammatical des étiquettes, ou de la seule
+présence de symboles supplémentaires dans la séquence à produire ? Pour le savoir, nous comparons les étiquettes expertes à des contrôles
+qui n'ont aucune information grammaticale : une étiquette constante, une étiquette arbitraire mais cohérente (calculée à partir du mot)
+et une étiquette aléatoire.
+\item[Q3. Qualité des étiquettes.] Le gain dépend-il de la qualité des étiquettes ? Nous dégradons graduellement les étiquettes expertes
+(étiquetage par règles, bruit, aléatoire) pour chercher une relation entre l'accord avec la référence et le gain.
+\item[Q4. Coût.] Que coûte l'insertion des étiquettes : selon le format d'écriture, et selon la durée d'entraînement ?
+\end{description}
+
+Nous retenons une attitude volontairement prudente : un résultat négatif (pas de gain, ou un gain qui ne vient pas du contenu grammatical)
+est un résultat recevable. Notre démarche cherche à établir ce que les données permettent d'affirmer, pas à démontrer
+l'utilité d'une méthode choisie à l'avance. C'est pourquoi nous comparons les variantes à l'intérieur de blocs
+(une graine, une session de calcul) et rapportons des intervalles de confiance.
+
+\paragraph{Contributions.} (i) Une comparaison, sur un modèle préentraîné multilingue (NLLB-200) et pour le bambara, entre
+des étiquettes expertes et des contrôles sans information ; (ii) l'étude du coût du format d'insertion selon la durée
+d'entraînement ; (iii) un gradient de qualité des étiquettes ; (iv) un protocole par blocs qui rend visible la variation
+entre sessions de calcul ; (v) une application de démonstration (traducteur et page de résultats) fondée sur le modèle ajusté.
+
+\paragraph{Périmètre.} Sens principal français~$\to$~bambara, avec des étiquettes côté cible ; essais complémentaires bambara~$\to$~français, avec des étiquettes côté source ; un seul modèle de base (NLLB-200 distillé à 600 millions de paramètres) ; un jeu de onze classes
+grammaticales ; entraînement sur Bayelemabaga, test dans le domaine sur Bayelemabaga et hors domaine sur Jeli. Nous n'avons pas testé d'étiquettes du côté de la phrase \emph{française} (elles demanderaient un
+étiqueteur du français). Les limites de ce périmètre sont discutées au
+chapitre~\ref{chap:discussion}.
+
+\section*{3. Structure du mémoire}
+
+Le mémoire comprend huit chapitres.
+
+Le chapitre~\ref{chap:contexte} présente le contexte : le bambara et sa grammaire, les ressources disponibles (Bayelemabaga, Jeli, CorBaMa), la traduction
+automatique pour les langues peu dotées et la mesure de la qualité. Le chapitre~\ref{chap:etat} fait l'état de l'art sur l'injection d'information linguistique en traduction
+neuronale et situe notre travail. Le chapitre~\ref{chap:donnees} décrit les données, les découpages, les sources d'étiquettes, leur accord avec la référence experte et
+leur vérification. Le chapitre~\ref{chap:methodo} expose la méthode : le modèle, les formats d'insertion, le protocole par blocs et les tests statistiques.
+Le chapitre~\ref{chap:resultats} rapporte les mesures. Le chapitre~\ref{chap:application} décrit l'application de démonstration. Le chapitre~\ref{chap:discussion} discute les résultats, leurs limites et
+les perspectives. La conclusion générale (chapitre~\ref{chap:conclusion}) résume les réponses à nos questions. L'annexe~\ref{app:repro} donne les éléments de reproductibilité.

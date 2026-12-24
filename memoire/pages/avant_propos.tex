@@ -3,14 +3,41 @@
 \chapter*{Remerciements}\addcontentsline{toc}{chapter}{Remerciements}
 % ...
 \chapter*{Résumé}\addcontentsline{toc}{chapter}{Résumé}
-% 200 mots max. Mots-clés : ...
+Le bambara est parlé par une grande partie de la population du Mali, mais il reste très peu doté en données pour la traduction automatique. Ce mémoire étudie si l'information
+grammaticale explicite aide la traduction du français vers le bambara. Nous ajustons le modèle multilingue NLLB-200 distillé sur le corpus parallèle Bayelemabaga, en demandant au modèle de
+produire, après chaque mot bambara, sa classe grammaticale (onze classes issues du corpus annoté CorBaMa), puis de la retirer de la traduction. Nous comparons ces étiquettes expertes à des contrôles
+sans information grammaticale (étiquette constante, arbitraire ou aléatoire), à des étiquettes de qualité dégradée et à plusieurs formats d'insertion, selon un protocole par blocs
+(une graine, une session de calcul) qui neutralise une variation d'environ un point de chrF++ que nous avons observée entre sessions.
+Avec 10~\% des données et cinq époques, les étiquettes expertes apportent un petit gain (de $+0{,}26$ à $+0{,}57$ point de chrF++ par rapport à la baseline, net sur deux jeux de test sur trois),
+mais ce gain n'est pas distinguable de celui d'une étiquette constante sans information grammaticale, et il ne croît pas avec la qualité des étiquettes. À une époque d'entraînement,
+l'insertion d'étiquettes dégrade la traduction de $0{,}7$ à $1{,}6$ point, et le format préfixe est nettement le plus mauvais. À 100~\% des données, aucune différence n'apparaît.
+Nos mesures ne montrent donc pas que le contenu grammatical explique le gain, sans pouvoir l'exclure. Le modèle ajusté atteint 26,3 chrF++ dans le domaine
+et nous le proposons dans une application de démonstration.
+
+\medskip\noindent\textbf{Mots-clés :} traduction automatique neuronale, bambara, langues peu dotées, étiquettes morphosyntaxiques, NLLB-200, chrF++.
+
 \chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
-% ...
+Bambara is spoken by a large share of Mali's population, yet it remains a low-resource language for machine translation. This thesis asks whether explicit grammatical information helps
+French-to-Bambara translation. We fine-tune the multilingual NLLB-200 distilled model on the Bayelemabaga parallel corpus and have it generate, after each Bambara word, its part of speech
+(eleven classes from the CorBaMa annotated corpus), which is then removed from the output. We compare these expert tags with controls carrying no grammatical information (a constant, an
+arbitrary and a random tag), with tags of degraded quality, and with several insertion formats, using a block protocol (one seed, one compute session) that neutralises a variation of about one
+chrF++ point we observed between sessions.
+With 10\% of the training data and five epochs, expert tags give a small gain (+0.26 to +0.57 chrF++ over the baseline, clear on two of three test sets), but this gain cannot be distinguished from
+that of a constant tag with no grammatical content, and it does not grow with tag quality. With a single epoch, inserting tags lowers translation quality by 0.7 to 1.6 points, and the prefix format is
+clearly the worst. With 100\% of the data, no difference appears. Our measurements therefore do not show that grammatical content explains the gain, though they cannot rule it out.
+The fine-tuned model reaches 26.3 chrF++ in-domain and is offered in a demonstration application.
+
+\medskip\noindent\textbf{Keywords:} neural machine translation, Bambara, low-resource languages, part-of-speech tags, NLLB-200, chrF++.
+
 \chapter*{Liste des abréviations}\addcontentsline{toc}{chapter}{Liste des abréviations}
-\begin{tabular}{@{}ll@{}}
-MT & Traduction automatique (\emph{Machine Translation}) \\
-POS & Catégorie grammaticale (\emph{Part-Of-Speech}) \\
-NLLB & \emph{No Language Left Behind} \\
-chrF++ & Score $F$ sur $n$-grammes de caractères (et de mots) \\
-IC & Intervalle de confiance \\
+\noindent\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{13cm}@{}}
+BLEU & \emph{Bilingual Evaluation Understudy}, métrique de traduction \\
+chrF++ & métrique fondée sur les $n$-grammes de caractères et de mots \\
+CorBaMa & corpus bambara annoté en classes grammaticales, fourni par RobotsMali \\
+IC & intervalle de confiance \\
+NLLB & \emph{No Language Left Behind}, famille de modèles de traduction de Meta \\
+OOD & \emph{out-of-domain}, hors domaine (test issu de Jeli) \\
+POS & \emph{part of speech}, classe grammaticale \\
+TA & traduction automatique \\
+UD & \emph{Universal Dependencies} \\
 \end{tabular}

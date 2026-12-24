@@ -1,2 +1,130 @@
 \chapter{Discussion et limites}
-% A détailler : interprétation, limites (annotateur unique, effet de session, 10 %, fr->bam, comparaisons multiples).
+\label{chap:discussion}
+
+Ce chapitre reprend les quatre questions de la problématique (section~\ref{sec:problematique}), dit ce que les
+mesures du chapitre~\ref{chap:resultats} permettent d'affirmer, puis ce qu'elles ne permettent pas. Nous
+distinguons soigneusement ce qui est \emph{mesuré} de ce qui n'est qu'une \emph{hypothèse} d'explication.
+
+\section{Réponses aux questions de recherche}
+
+\paragraph{Q1. Effet des étiquettes expertes.} Avec 10~\% des données et cinq époques, les étiquettes expertes donnent un petit gain par
+rapport à la baseline (de $+0{,}26$ à $+0{,}57$ point de chrF++), net sur deux jeux de test sur trois
+(tableau~\ref{tab:consolide}). Le gain est de l'ordre de la moitié de l'écart-type entre graines ($0{,}43$ point). Avec une
+seule époque, l'effet est l'inverse : les étiquettes dégradent la traduction. Avec la totalité des données et une
+époque, nous ne voyons pas de différence. L'effet est donc petit, conditionnel à la durée d'entraînement, et non établi
+à 100~\% des données avec un entraînement long, que nous n'avons pas testé.
+
+\paragraph{Q2. Contenu ou présence.} C'est le résultat central. Une étiquette \emph{constante}, qui ne porte aucune
+information grammaticale, donne un gain du même ordre que les étiquettes expertes ($+0{,}53$, $+0{,}59$, $+0{,}70$), et l'écart
+expert $-$ constante n'est net sur aucun jeu. Nos mesures ne montrent donc pas que le contenu grammatical des étiquettes
+explique le gain. Les étiquettes étant produites par le modèle, un gain peut aussi venir du travail demandé au décodeur (générer un symbole de plus après chaque mot) sans que le contenu grammatical y soit pour quelque chose.
+
+\paragraph{Q3. Qualité des étiquettes.} Il n'y a pas de relation dose-réponse visible : des étiquettes à 65~\% et à 50~\% d'accord
+avec la référence donnent des gains comparables à ceux des étiquettes expertes, et au moins aussi bons sur \texttt{test\_in}.
+Seules des étiquettes presque entièrement aléatoires (9~\% d'accord) ne donnent rien.
+
+\paragraph{Q4. Coût.} L'insertion d'étiquettes coûte de $0{,}7$ à $1{,}6$ point à une époque d'entraînement ; ce coût
+disparaît à cinq époques. Le format préfixe (\texttt{N|mot}) est nettement le plus mauvais (jusqu'à $3{,}7$ points de perte hors
+domaine par rapport au format compact). Les formats compact et espace ne se distinguent pas de façon fiable.
+
+\section{Interprétation : ce que l'on peut dire, et ce qui reste hypothèse}
+
+Les explications qui suivent n'ont \emph{pas} été testées ; ce sont des pistes cohérentes avec les mesures.
+
+\paragraph{Pourquoi une étiquette constante aide-t-elle ?} Dans notre cadre, les étiquettes sont \emph{générées} par le modèle, après chaque mot. Une étiquette constante est
+triviale à produire : elle ne coûte presque aucune capacité au modèle, mais elle insère un symbole fixe entre les mots bambara. Une hypothèse est que ces symboles régulièrement espacés
+servent de repères de frontière de mot ou de rythme de génération, ou régularisent l'ajustement ; une autre, que le gain vient simplement de l'écart entre la séquence d'ajustement et celle du
+préentraînement. Aucune de ces pistes n'est vérifiée ici ; les distinguer demanderait des contrôles supplémentaires.
+
+\paragraph{Pourquoi la constante dépasse-t-elle le hachage et l'aléatoire ?} Le modèle doit produire chaque étiquette. L'étiquette constante est parfaitement prévisible. L'étiquette de hachage est une fonction
+du mot : elle est prévisible en principe, mais seulement en mémorisant la correspondance mot $\to$ étiquette, ce qui consomme de la capacité sans apporter d'information. L'étiquette aléatoire est imprévisible : elle ne peut qu'ajouter
+du bruit à la perte. Cette lecture est cohérente avec l'ordre observé (constante $>$ hachage $\approx$ aléatoire $\approx$ baseline) ; nous ne l'avons pas testée directement.
+
+\paragraph{Pourquoi un coût à une époque ?} Avec une seule époque, le modèle doit apprendre à la fois à traduire et à produire les étiquettes ; on peut supposer que ce travail supplémentaire ralentit la
+convergence, et que l'écart se comble avec davantage d'époques. Cette explication est une hypothèse.
+
+\paragraph{Pourquoi pas de relation avec la qualité ?} Une hypothèse est que le modèle n'exploite des étiquettes qu'à gros grain
+(par exemple « verbe ou non », « nom ou non »), qu'un étiquetage à 50--65~\% d'accord reproduit déjà en partie, et que
+les erreurs d'un étiqueteur à règles sont plus structurées, donc moins nuisibles, que du bruit uniforme. Cette piste
+est cohérente avec l'absence d'effet des étiquettes aléatoires, mais ne se déduit pas de nos données.
+
+\section{Position par rapport à la littérature}
+
+Des travaux antérieurs ont déjà utilisé des étiquettes triviales comme contrôles. \textcite{kondratyuk2019} rapportent que des
+étiquettes aléatoires donnent des résultats proches d'étiquettes réelles dans leur cadre, tandis qu'une étiquette unique répétée
+dégrade fortement la traduction ; \textcite{sanchezcartagena2020} comparent des étiquettes réelles à une étiquette constante insérée devant
+chaque mot, avec des résultats variables selon les systèmes et souvent non significatifs. Nos résultats vont dans un sens
+proche pour les étiquettes aléatoires, mais pas pour la constante, qui aide ici légèrement. Les cadres diffèrent
+sensiblement : ces travaux entraînent des modèles de zéro ou en multitâche, alors que nous ajustons un modèle multilingue préentraîné pour
+une langue très peu dotée. Nous ne tirons pas de conclusion de cette différence ; nous la signalons comme une raison de ne pas
+transposer les résultats d'un cadre à l'autre.
+% TODO : vérifier dans les PDF les formulations exactes (Kondratyuk et al. 2019 ; Sánchez-Cartagena et al. 2020, pp. 3941--3947) avant de figer cette section.
+
+\section{Limites}
+
+\subsection{Évaluation}
+\begin{itemize}
+\item \textbf{Taille des jeux de test.} Chaque score est calculé sur les 500 premières phrases de chaque jeu, et non sur le jeu complet
+(4\,528 phrases pour \texttt{test\_in}, 1\,381 pour \texttt{test\_ood}). L'incertitude due au choix de ces phrases n'est pas incluse
+dans nos intervalles, qui ne reflètent que la variation entre blocs.
+\item \textbf{Jeux non indépendants.} \texttt{test\_in\_norm} reprend les phrases de \texttt{test\_in}, normalisées : un résultat net sur les deux
+ne compte pas pour deux confirmations.
+\item \textbf{Une seule métrique.} Nous utilisons chrF++. Aucune évaluation humaine ni analyse qualitative des erreurs n'a été réalisée : un gain
+de quelques dixièmes de point peut ne correspondre à aucune différence perceptible par un locuteur.
+\item \textbf{Comparaisons multiples.} Une quarantaine de tests sont présentés ; environ deux résultats nets peuvent être des faux positifs.
+\end{itemize}
+
+\subsection{Protocole expérimental}
+\begin{itemize}
+\item \textbf{Peu de blocs pour les contrôles.} Cinq blocs pour la constante, le hachage, les règles et le bruit, trois ou quatre pour
+l'aléatoire ; seule la comparaison expert $-$ baseline en compte 15. La puissance est donc limitée.
+\item \textbf{Régime d'entraînement.} Les comparaisons en blocs sont faites à 10~\% des données et cinq époques. À 100~\% des données, nous avons une seule
+époque et trois graines au plus ; le régime 100~\% avec cinq époques n'a pas été testé.
+\item \textbf{Un seul modèle, un seul jeu d'étiquettes.} NLLB-200 distillé (600 millions de paramètres) et onze classes. Un jeu plus fin
+(24 classes) a été préparé mais n'a pas été évalué en blocs. Les formats d'insertion ont été comparés avant l'adoption du protocole par blocs et ne
+l'ont pas été depuis.
+\item \textbf{Sens de traduction.} Les conclusions portent surtout sur le sens français~$\to$~bambara ; le sens inverse n'a été mesuré qu'à une graine, à 100~\%.
+\item \textbf{Variation entre sessions.} Les scores d'une même configuration varient d'environ un point entre deux campagnes
+(section~\ref{sec:session}), pour une cause que nous n'avons pas pu isoler parmi trois facteurs possibles : la révision du jeu de données
+(non figée au départ), la construction de la liste de jetons du vocabulaire, et le matériel. Les comparaisons entre campagnes ne sont donc pas fiables ;
+c'est la raison d'être des blocs, mais elle limite aussi la réutilisation des scores absolus.
+\item \textbf{Comparaison avec le Transformer de zéro.} Ce modèle (7,6 millions de paramètres, 12 époques) n'a pas le même coût de calcul ni la même taille que
+NLLB ; il ne sert qu'à situer l'ordre de grandeur.
+\item \textbf{Côté d'insertion des étiquettes.} Dans le sens principal, les étiquettes sont insérées côté cible ; l'idée selon laquelle la grammaire \emph{de la phrase d'entrée} aiderait n'a été testée que dans le sens
+bambara~$\to$~français, avec une seule graine. Des étiquettes du côté de la phrase française n'ont pas été essayées. Nos conclusions portent donc sur la production d'étiquettes par le modèle, pas sur leur usage en entrée pour le français~$\to$~bambara.
+\item \textbf{Décodage des variantes étiquetées.} Les variantes étiquetées utilisent un processeur de logits qui ignore les étiquettes pour interdire la répétition de trigrammes (\texttt{TagAwareNoRepeat}), alors que la baseline utilise l'interdiction standard ; les deux sont équivalentes sur les mots, mais nous ne l'avons pas vérifié sur des sorties.
+\end{itemize}
+
+\subsection{Étiquettes et données}
+\begin{itemize}
+\item \textbf{Origine des étiquettes.} Les étiquettes expertes proviennent du CorBaMa fourni par RobotsMali. Leur provenance exacte (part annotée à la main,
+jeu d'étiquettes d'origine et correspondance vers nos onze classes) est en cours de confirmation auprès de RobotsMali.
+\item \textbf{Vérification manuelle limitée.} Nous avons vérifié 1\,222 mots (100 phrases) sans trouver d'erreur, ce qui borne l'exactitude à au moins
+99,7~\% (intervalle de Wilson) sur cet échantillon, mais la vérification a été faite par une seule personne, qui voyait l'étiquette proposée
+(biais d'ancrage).
+\item \textbf{Domaine et variété de langue.} L'entraînement porte sur Bayelemabaga ; le test hors domaine est l'oral de Jeli. Nous ne mesurons rien sur d'autres
+domaines, ni sur d'autres variétés de bambara.
+\item \textbf{Données non publiables.} Les données du CorBaMa ne peuvent pas être diffusées, et les étiquettes dérivées dépendent de l'accord de RobotsMali. Un
+tiers ne peut donc pas reproduire entièrement les expériences ; nous publions le code, les empreintes des découpages et les résultats agrégés (annexe~\ref{app:repro}).
+\item \textbf{Licence.} Le modèle de base NLLB-200 est sous licence CC-BY-NC-4.0 : l'application est un prototype académique, non commercial.
+\end{itemize}
+
+\section{Perspectives}
+
+\begin{itemize}
+\item Augmenter le nombre de blocs pour les comparaisons expert $-$ constante et constante $-$ hachage, seules à pouvoir répondre à Q2 avec précision.
+\item Ajouter des contrôles qui distinguent « présence d'un symbole » de « position du symbole » (par exemple une constante placée à intervalles réguliers sans lien avec les mots).
+\item Réaliser le régime 100~\% des données avec cinq époques, et mesurer sur les jeux de test complets.
+\item Évaluer avec des locuteurs et analyser les erreurs par classe grammaticale (par exemple les marqueurs verbaux de temps et de négation).
+\item Figer la révision du jeu de données et construire la liste de jetons une fois pour toutes, afin d'isoler la cause de la variation entre sessions.
+\item Étudier un jeu d'étiquettes plus fin (marqueurs verbaux), le sens bambara~$\to$~français avec plusieurs graines, et tester des étiquettes du côté du français (avec un étiqueteur du français).
+\end{itemize}
+
+\section{Bilan}
+
+Dans nos conditions, faire produire au modèle des étiquettes grammaticales avec chaque mot bambara donne au mieux un petit gain, qui dépend de
+la durée d'entraînement et qui ne se distingue pas de celui d'une étiquette sans information grammaticale. Nous ne pouvons
+donc pas affirmer que la grammaire explicite aide la traduction vers le bambara ; nous ne pouvons pas non plus affirmer qu'elle
+n'aide pas, car la précision de nos comparaisons ne permet pas d'écarter un effet de quelques dixièmes de point. Ce que l'étude établit
+solidement, c'est le coût du format d'insertion, l'absence de relation avec la qualité des étiquettes dans la plage testée, et
+l'importance d'un protocole qui contrôle la variation entre sessions.
