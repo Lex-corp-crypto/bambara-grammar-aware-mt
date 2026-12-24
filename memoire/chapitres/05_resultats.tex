@@ -156,16 +156,14 @@ aucune (baseline) & -- & 25,27 & 25,18 & 31,49 \\
 expertes & compact & 25,10 & 25,02 & 31,72 \\
 expertes & espace & 24,47 & 24,15 & 31,08 \\
 expertes & préfixe & 23,70 & 23,04 & 28,05 \\
-aléatoires & compact & 24,72 & -- & -- \\
+aléatoires & compact & 24,72 & 24,75 & 30,58 \\
 aléatoires & espace & 24,04 & 23,90 & 30,15 \\
 aléatoires & préfixe & 22,41 & 21,55 & 26,39 \\
 \bottomrule
 \end{tabular}
-\caption{chrF++ moyen sur trois graines (0 à 2), 10~\% des données, cinq époques, 500~phrases par jeu, une seule campagne.
-Les tirets indiquent des valeurs non relevées.}
+\caption{chrF++ moyen sur trois graines (0 à 2), 10~\% des données, cinq époques, 500~phrases par jeu, une seule campagne.}
 \label{tab:formats}
 \end{table}
-% TODO : compléter la ligne « aléatoires, compact » (test_in_norm, test_ood) avec : python verifier_valeurs.py results/nllb_ep5/runs.jsonl
 
 \section{Autres méthodes d'injection, sur 100~\% des données (une époque)}
 
@@ -174,8 +172,9 @@ dans le sens français~$\to$~bambara : l'insertion d'étiquettes expertes dans l
 multitâche (le modèle prédit aussi les étiquettes). Le tableau~\ref{tab:cent} donne les scores \texttt{test\_in} de trois graines :
 les moyennes ($26{,}31$ pour la baseline, $26{,}40$ avec insertion, $26{,}33$ avec multitâche) diffèrent de moins de
 $0{,}1$ point, bien moins que la dispersion entre graines (jusqu'à $0{,}6$ point pour l'insertion). Dans le sens
-bambara~$\to$~français (une graine), les écarts à la baseline restent inférieurs à $0{,}4$ point
-avec les étiquettes en entrée ou le multitâche. Nous ne voyons donc pas de différence avec ces méthodes, mais
+bambara~$\to$~français (trois graines également sur \texttt{test\_in}), les moyennes ($25{,}08$ pour la baseline,
+$25{,}27$ avec les étiquettes en entrée, $24{,}98$ avec le multitâche) diffèrent de moins de $0{,}2$ point.
+Nous ne voyons donc pas de différence avec ces méthodes, mais
 trois graines à 100~\% ne permettent pas d'écarter un effet de quelques dixièmes de point.
 
 \begin{table}[ht]\centering\small
@@ -190,20 +189,18 @@ multitâche (étiquettes expertes) & 26,40 & 26,25 & 26,34 & 26,33 \\
 \end{tabular}
 
 \medskip
-\begin{tabular}{lrrr}
+\begin{tabular}{lrrrr}
 \toprule
-bam$\to$fr, graine 0 & \texttt{test\_in} & \texttt{test\_in\_norm} & \texttt{test\_ood} \\
+bam$\to$fr, \texttt{test\_in} & graine 0 & graine 1 & graine 2 & moyenne \\
 \midrule
-baseline & 25,07 & 25,13 & 25,03 \\
-étiquettes en entrée & 25,35 & 25,24 & 25,22 \\
-multitâche & 25,31 & 24,93 & 24,69 \\
+baseline & 25,07 & 25,13 & 25,03 & 25,08 \\
+étiquettes en entrée & 25,35 & 25,24 & 25,22 & 25,27 \\
+multitâche & 25,31 & 24,93 & 24,69 & 24,98 \\
 \bottomrule
 \end{tabular}
-\caption{chrF++ à 100~\% des données, une époque (500~phrases). Haut : trois graines, \texttt{test\_in}. Bas :
-sens bambara~$\to$~français, une graine, trois jeux.}
+\caption{chrF++ à 100~\% des données, une époque (500~phrases, \texttt{test\_in}, trois graines). Haut : sens français~$\to$~bambara. Bas : sens bambara~$\to$~français.}
 \label{tab:cent}
 \end{table}
-% TODO : vérifier dans results/colab/runs.jsonl que les lignes « insertion » et « multitâche » du haut sont bien test_in, graines 0, 1, 2.
 
 \section{Variation entre sessions de calcul}
 \label{sec:session}

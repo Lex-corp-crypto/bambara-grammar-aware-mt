@@ -26,40 +26,58 @@ Fichier & Rôle & Phrases & SHA256 (début) \\
 \caption{Découpages utilisés (français--bambara).}
 \label{tab:splits}
 \end{table}
-% TODO : expliquer comment les découpages ont été construits (règles, absence de recouvrement),
-%        d'où vient test_ood (domaine), et pourquoi train_bay compte 36 813 phrases
-%        (la fiche indique 37 580 pour la version 1.0.1).
+
+Les découpages ont été construits par un script reproductible (\path{src/data/split_dataset.py}) à partir des
+jeux d'entraînement et de test de Bayelemabaga et de Jeli-ASR. Un premier nettoyage (normalisation Unicode NFC,
+uniformisation des apostrophes et des espaces) écarte les paires vides, trop courtes ($< 2$ jetons), trop longues
+($> 100$ jetons), de rapport de longueurs supérieur à 3 ou identiques entre source et cible. Les phrases sont
+ensuite attribuées dans un ordre de priorité strict : \texttt{test\_in} (test Bayelemabaga), \texttt{test\_ood}
+(test Jeli), \texttt{dev} (5~\% tirés de l'entraînement Bayelemabaga nettoyé, graine~123), \texttt{train\_bay}
+(le reste de Bayelemabaga) et \texttt{train\_jeli} (l'entraînement de Jeli). À chaque étape, les doublons exacts
+(clé en minuscules sans ponctuation ni espaces, côté bambara ou français) et les quasi-doublons (au moins 80~\% de
+4-grammes de mots partagés avec un découpage prioritaire, pour les phrases d'au moins 6 mots) sont retirés, puis
+l'absence totale de recouvrement est vérifiée automatiquement. C'est ce nettoyage, le prélèvement de \texttt{dev}
+(2\,036~phrases) et le retrait de 2\,209 doublons exacts et 186 quasi-doublons qui expliquent les 36\,813~phrases de
+\texttt{train\_bay} par rapport aux 37\,580 annoncées par la fiche de Bayelemabaga.
 
 Nous évaluons sur trois jeux : \texttt{test\_in}, sa version normalisée \texttt{test\_in\_norm} (mêmes
-phrases, normalisées) et \texttt{test\_ood}. Chaque évaluation porte sur les 500 premières phrases de
-chaque jeu.
-% TODO : préciser comment « norm » est obtenu (quelles normalisations).
+phrases mises en minuscules, avec remplacement des tirets bas par des espaces, suppression de la ponctuation hors
+apostrophe et trait d'union et réduction des espaces multiples, des deux côtés) et \texttt{test\_ood}. Chaque
+évaluation porte sur les 500 premières phrases de chaque jeu.
 
 %==============================================================
 \section{Étiquettes grammaticales}
-Les étiquettes de référence (\emph{expert}) viennent du CorBaMa (section~\ref{chap:contexte}) et
+Les étiquettes de référence (\emph{expert}) viennent du CorBaMa (chapitre~\ref{chap:contexte}) et
 comptent onze classes : adjectif, adverbe, auxiliaire, conjonction, déterminant, nom, particule, postposition,
 pronom, ponctuation et verbe. Chaque classe est codée par une lettre pour l'insertion dans le texte
-(chapitre~\ref{chap:methodo}).
-% TODO : donner la table de codage lettre -> classe (ADJ=J, ADV=B, AUX=X, CONJ=C, DET=D, NOM=N,
-%        PART=T, POSTP=P, PRON=R, PUNCT=U, VERBE=V) et la définition de chaque classe.
+(chapitre~\ref{chap:methodo} ; la correspondance complète lettre--classe et les effectifs figurent au
+tableau~\ref{tab:classes-annexe}, annexe~\ref{app:repro}).
 
 \subsection{Sources d'étiquettes comparées}
 Pour étudier l'effet de la qualité des étiquettes, nous comparons plusieurs sources :
 \begin{itemize}
-  \item \emph{expert} : la référence ;
-  \item \emph{règles v1} et \emph{règles v2} : un étiqueteur à règles ; la version~1 ne dépend pas du CorBaMa ;
-  \item \emph{BiLSTM} : un étiqueteur neuronal entraîné sur le CorBaMa ;
-  \item \emph{bruit~10}, \emph{bruit~30}, \emph{bruit~50} : les étiquettes de \emph{règles v2} dégradées par un
-        bruit aléatoire de 10, 30 et 50~\% ;
-  \item \emph{aléatoire} : des classes tirées au hasard ;
-  \item deux contrôles sans information grammaticale : \emph{constante} (« nom » pour tous les mots) et
-        \emph{hachage} (classe déduite d'une fonction de hachage du mot, parmi dix valeurs).
+  \item \emph{expert} : un étiqueteur BiLSTM à deux couches (plongements de mots en minuscules et de caractères,
+        jusqu'à 24 caractères par mot) entraîné localement sur le CorBaMa découpé par document (80/10/10~\%,
+        graine~42, sans fuite entre phrases voisines). Sur les 14\,210 phrases de test mises de côté (235\,623 jetons),
+        il atteint 98,1~\% d'exactitude globale (97,8~\% hors ponctuation ; 98,2~\% sur les mots connus et 94,6~\% sur
+        les 3,2~\% de mots inconnus) ;
+  \item \emph{règles v1} et \emph{règles v2} : un étiqueteur par lexique et règle contextuelle issu d'un projet POS
+        antérieur ; \emph{règles v1} emploie le lexique antérieur à la révision sur CorBaMa, tandis que \emph{règles v2}
+        utilise le lexique révisé (69,6~\% d'exactitude globale et 65,7~\% hors ponctuation sur le même jeu de test
+        CorBaMa) ;
+  \item \emph{BiLSTM} : l'étiqueteur hybride du projet POS antérieur (ponctuation, puis lexique révisé, puis BiLSTM
+        en repli pour les mots inconnus) ;
+  \item \emph{bruit~10}, \emph{bruit~30}, \emph{bruit~50} : les étiquettes de \emph{règles v2} dégradées de façon
+        déterministe par phrase (\texttt{crc32} de l'identifiant), chaque étiquette étant remplacée avec une probabilité
+        de 10, 30 ou 50~\% par une autre classe tirée uniformément parmi les onze ;
+  \item \emph{aléatoire} : des classes tirées uniformément au hasard parmi les onze (même générateur par phrase) ;
+  \item deux contrôles sans information grammaticale (\texttt{make\_controls.py}) : \emph{constante} (« nom » pour
+        tous les mots hors ponctuation) et \emph{hachage} (classe déduite de \texttt{md5} du mot en minuscules modulo
+        dix, parmi les dix classes hors ponctuation).
 \end{itemize}
-% TODO : détailler chaque étiqueteur (conception, données d'entraînement, performance) et le bruit.
 
 Le tableau~\ref{tab:accord} donne l'accord de chaque source avec la référence, mot à mot, ponctuation
-exclue, sur 73\,918~phrases.
+exclue, sur 73\,918~phrases (973\,705 mots).
 \begin{table}[ht]\centering\small
 \begin{tabular}{lr}
 \toprule
@@ -71,14 +89,14 @@ Règles v1 & 65,2 \\
 Bruit 10 & 63,3 \\
 Bruit 30 & 49,9 \\
 Bruit 50 & 36,5 \\
+Constante & 25,7 \\
+Hachage & 9,1 \\
 Aléatoire & 9,0 \\
 \bottomrule
 \end{tabular}
-\caption{Accord des sources d'étiquettes avec la référence experte (mots, ponctuation exclue).}
+\caption[Accord des sources d'étiquettes avec la référence experte]{Accord des sources d'étiquettes avec la référence experte (973\,705 mots, ponctuation exclue). L'accord de la constante (25,7~\%) correspond à la part des noms parmi les mots hors ponctuation ; celui du hachage (9,1~\%) et de l'aléatoire (9,0~\%) reflète un tirage uniforme parmi dix ou onze classes.}
 \label{tab:accord}
 \end{table}
-% TODO : ajouter les contrôles constante et hachage (accord calculé par make_controls.py) et expliquer
-%        pourquoi l'accord de BiLSTM est mesuré sur des phrases vues à l'entraînement (le cas échéant).
 
 %==============================================================
 \section{Vérification des étiquettes expertes}
@@ -96,5 +114,12 @@ mis de côté lors de la construction du lexique), on s'attendrait à environ vi
 \section{Confidentialité et licences}
 Le CorBaMa et les données associées nous ont été confiés par RobotsMali sous conditions : ils restent sur
 la machine locale de l'auteur, ne sont ni publiés ni envoyés à des tiers, et les étiquettes qui en dérivent
-ne sont conservées que sur un espace privé avec l'accord de l'encadrant.
+restent sur un espace privé distinct du dépôt public du code, avec l'accord de l'encadrant.
 % TODO : formuler les conditions exactes avec l'accord de RobotsMali.
+
+%==============================================================
+\section{Synthèse du chapitre}
+Les données sont figées en cinq découpages identifiés par leur empreinte SHA256 : l'entraînement utilise Bayelemabaga (\texttt{train\_bay}), le test dans le domaine vient de Bayelemabaga et le test hors domaine de Jeli.
+Les étiquettes expertes du CorBaMa couvrent la totalité des phrases des découpages. Nous en avons dérivé des variantes de qualité décroissante, dont l'accord par mot avec la référence va de 70,0~\% (règles v2) à 9,0~\%
+(aléatoire), et trois contrôles sans information grammaticale. Un échantillon de 1\,222 mots a été vérifié à la main sans trouver d'erreur, par une seule personne. Le CorBaMa n'est pas diffusable ; seuls le code, les empreintes
+et les résultats agrégés le sont.

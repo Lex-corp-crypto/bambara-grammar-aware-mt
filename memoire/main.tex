@@ -2,6 +2,7 @@
 \documentclass[12pt,a4paper]{report}
 \usepackage{iftex}
 \ifpdftex% chktex 1
+  \pdfsuppressptexinfo=15
   \usepackage[utf8]{inputenc}
   \usepackage[T1]{fontenc}
   \usepackage{lmodern}
@@ -14,12 +15,16 @@
   \DeclareFontFamilySubstitution{T3}{lmss}{cmss}
   \DeclareFontFamilySubstitution{T3}{lmtt}{cmtt}
   \DeclareUnicodeCharacter{025B}{\textepsilon}
+  \DeclareUnicodeCharacter{0254}{\textopeno}
+  \DeclareUnicodeCharacter{0272}{\textltailn}
+  \DeclareUnicodeCharacter{014B}{\ng}
 \else
   \usepackage{fontspec}
 \fi
 \usepackage[french]{babel}
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
 \usepackage{array,booktabs,graphicx,amsmath,amssymb,caption,setspace,tikz,eso-pic,tocbibind,standalone,microtype}
+\usetikzlibrary{positioning,arrows.meta,fit}
 \definecolor{chapcolor}{HTML}{50779C}
 \usepackage{etoolbox}
 \makeatletter
@@ -61,4 +66,6 @@
 \printbibliography[title={Références bibliographiques}]
 \appendix
 \include{chapitres/A_reproductibilite}
+\include{chapitres/B_resultats_graines}
+\include{chapitres/C_glossaire}
 \end{document}

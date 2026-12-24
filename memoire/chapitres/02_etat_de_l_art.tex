@@ -4,30 +4,35 @@
 Ce chapitre situe notre question parmi les travaux qui ont enrichi la traduction automatique
 d'information linguistique, puis parmi ceux qui ont traité le bambara. Il se conclut sur ce que ces travaux
 ne permettent pas de trancher, et que notre étude tente d'éclairer.
-% NOTE : la recherche bibliographique n'est pas exhaustive ; elle sera complétée.
 
 %==============================================================
 \section{Intégrer l'information linguistique à la traduction}
 
 \subsection{Traits ajoutés à chaque mot}
-\textcite{sennrich2016} ajoutent à chaque mot de la phrase source des traits linguistiques (lemme,
-catégorie grammaticale, étiquette de dépendance, etc.) sous forme de vecteurs combinés à celui du mot.
-% TODO : vérifier dans l'article (pages) les traits utilisés, les paires de langues et les gains.
+\textcite[pp.~83--91]{sennrich2016} ajoutent à chaque mot de la phrase source des traits linguistiques
+(lemme, étiquettes de sous-mots BPE, catégorie grammaticale, étiquette de dépendance et traits
+morphologiques, recopiés sur chaque sous-mot) sous forme de vecteurs concaténés à celui du mot dans un
+modèle récurrent. Sur \texttt{newstest2016}, ils rapportent des gains de $+1{,}5$~BLEU ($+0{,}5$~chrF3) en
+allemand$\to$anglais, $+0{,}6$~BLEU ($+1{,}2$~chrF3) en anglais$\to$allemand et $+1{,}0$~BLEU en
+anglais$\to$roumain.
 
 \subsection{Étiquettes intercalées dans le texte}
-\textcite{nadejde2017} insèrent des étiquettes syntaxiques (supertags CCG) dans la séquence cible, en
-alternance avec les mots, de sorte que le même modèle produise la traduction et l'information syntaxique.
-% TODO : vérifier dans l'article (pages) les paires de langues, les gains et le coût de calcul.
-Notre approche s'en rapproche par la forme : les classes grammaticales sont écrites dans le texte,
-intercalées avec les mots de la phrase cible bambara (et retirées de la sortie finale ;
+\textcite[pp.~68--79]{nadejde2017} insèrent des étiquettes syntaxiques (supertags CCG) dans la séquence
+cible, en alternance avec les mots (avant le premier sous-mot BPE), de sorte que le même décodeur
+produise la traduction et l'information syntaxique avant retrait des étiquettes en post-traitement.
+Sur des modèles récurrents, ils obtiennent des gains de $+0{,}9$~BLEU en allemand$\to$anglais et de
+$+1{,}2$~BLEU en roumain$\to$anglais, au prix d'un allongement des séquences qui accroît l'empreinte
+mémoire et le temps d'entraînement d'environ 75~\% (environ 10~h~30 contre 6~h pour 100\,000~phrases,
+note~6). Notre approche s'en rapproche par la forme : les classes grammaticales sont écrites dans le
+texte, intercalées avec les mots de la phrase cible bambara (et retirées de la sortie finale ;
 chapitre~\ref{chap:methodo}), sans changer l'architecture du modèle.
 
 \subsection{Apprentissage multitâche}
-\textcite{niehues2017} ajoutent au modèle de traduction des tâches annexes (étiquetage grammatical, reconnaissance
-d'entités nommées) apprises avec les mêmes paramètres.
-% TODO : vérifier dans l'article (pages) les tâches, les paires de langues et les résultats.
-Nos essais multitâche n'ont montré aucun effet (annexe~\ref{app:repro}).
-% TODO : retrouver où ces essais sont consignés.
+\textcite[pp.~80--89]{niehues2017} ajoutent à un modèle de traduction récurrent allemand$\to$anglais
+des tâches annexes côté source (étiquetage grammatical et reconnaissance d'entités nommées) apprises
+avec un encodeur partagé. En régime peu doté, cette approche améliore la traduction jusqu'à $+1{,}5$~BLEU
+tout en améliorant également les performances de l'étiqueteur grammatical. Nos essais multitâche n'ont
+montré aucun effet (chapitre~\ref{chap:resultats}, tableau~\ref{tab:cent}, et annexe~\ref{app:repro}).
 \subsection{Annotations en situation de faibles ressources}
 \textcite{sanchezcartagena2020} étudient l'effet d'annotations intercalées devant chaque mot, côté source ou côté
 cible, pour huit paires de langues (anglais$\leftrightarrow$tchèque, allemand, espagnol et turc) en régime peu doté
@@ -43,7 +48,6 @@ montre qu'elle augmente le nombre total d'erreurs des Transformers vers une lang
 un système à auto-attention (pp.~3945--3947). Sur les grandes données, seul le modèle récurrent profite des
 étiquettes intercalées. Dans le scénario peu doté, ils n'ont réalisé qu'un seul entraînement par configuration
 (note~9, p.~3943).
-% TODO : relire ces pages dans le PDF avant de figer les citations et les pourcentages.
 
 \subsection{Contrôles triviaux et limites de l'apport grammatical}
 Plusieurs travaux remettent en cause l'idée que le gain vienne de l'information linguistique. En
@@ -53,25 +57,27 @@ toute étude de ce type. Avec un Transformer, \textcite{pham2019} observent que 
 triviaux donnent les mêmes gains que de vraies dépendances, et attribuent l'effet à une régularisation des
 matrices d'attention plutôt qu'à la connaissance linguistique. Dans un autre contexte, \textcite{aycock2025}
 montrent que, pour traduire une langue très peu dotée avec un grand modèle de langue, l'essentiel du gain
-vient des exemples parallèles d'une grammaire et non de ses explications. Enfin, \textcite{keita2026nsl}
-obtiennent des gains pour des langues africaines peu dotées en changeant la fonction de perte plutôt que le format
-d'entrée, ce qui rappelle que le mécanisme d'injection compte autant que le signal.
-% TODO : confirmer à la lecture que NSL-MT utilise NLLB-200 et inclut le bambara avant de le préciser.
+vient des exemples parallèles d'une grammaire et non de ses explications. Enfin, \textcite{keita2026nsl} obtiennent des gains sur trois langues africaines peu dotées dont le
+bambara (avec le zarma et le fulfulde, sur 15\,000~phrases parallèles et quatre architectures incluant
+NLLB-200 distillé 600M) en modifiant la fonction de perte par des exemples négatifs contrastifs plutôt
+que le format du texte, ce qui rappelle que le mécanisme d'injection compte autant que le signal.
 
 %==============================================================
 \section{Étiquetage et traitement du bambara}
-Le treebank UD Bambara-CRB \parencite{aplonova2018} annote en dépendances universelles une partie du Corpus
-Bambara de Référence : 1\,026~phrases et 13\,823~mots. Un corpus d'étiquetage grammatical de langues
-africaines, MasakhaPOS \parencite{dione2023}, vise vingt langues sous les conventions de Universal
-Dependencies.
-% TODO : confirmer dans l'article que le bambara en fait partie et donner les effectifs.
-Pour l'étiquetage à faibles ressources, \textcite{keita2025r2t} proposent de coder des règles linguistiques
-sous forme de termes de perte, et rapportent des résultats pour le zarma, le bambara et le français.
-% TODO : citer le chiffre bambara après lecture de l'article (taille du jeu de test, métriques).
-% TODO : travaux de Maslinsky sur Daba et sur l'ambiguïté du Corbama (références non confirmées).
-Pour la traduction, \textcite{tapo2025} ajustent des modèles sur Bayelemabaga sans information
-grammaticale explicite.
-% TODO : confirmer à la lecture de Tapo et al. qu'aucune étiquette grammaticale n'est utilisée.
+L'outillage d'annotation du Corpus Bambara de Référence repose sur le logiciel Daba
+\parencite[pp.~114--122]{maslinsky2014daba}, qui combine un analyseur morphologique fondé sur un
+dictionnaire et une interface de désambiguïsation semi-automatique ; l'auteur chiffre à environ 70~\%
+le taux d'ambiguïté en analyse automatique du fait de l'absence de notation des tons dans l'orthographe
+courante. Le treebank UD Bambara-CRB \parencite{aplonova2018} annote en dépendances universelles une
+partie de ce corpus : 1\,026~phrases et 13\,823~mots. Le jeu de données MasakhaPOS \parencite{dione2023}
+couvre vingt langues africaines sous les conventions Universal Dependencies, dont le bambara avec
+1\,585~phrases annotées (793~entraînement, 158~validation, 634~test, soit 40\,137~jetons issus de
+MAFAND-MT). Pour l'étiquetage à faibles ressources, \textcite{keita2025r2t} proposent de coder des règles
+linguistiques sous forme de termes de perte (R2T) ; sur le bambara, avec 864~phrases non étiquetées et
+des règles inspirées des patrons morphémiques de Daba, leur modèle atteint 0,91 de F1-macro (moyenne sur
+cinq graines) contre 0,78 pour un étiqueteur supervisé Masakhane. Pour la traduction,
+\textcite{tapo2025} ajustent sept modèles directement sur les paires textuelles de Bayelemabaga, sans
+information grammaticale explicite.
 
 %==============================================================
 \section{Tableau comparatif}
@@ -80,17 +86,17 @@ grammaticale explicite.
 \toprule
 Travail & Information & Insertion & Langues & Remarque \\
 \midrule
-\textcite{sennrich2016} & lemme, catégorie, dépendance & traits ajoutés au vecteur du mot (source) & de$\leftrightarrow$en, en$\to$ro & TODO (gains) \\
-\textcite{nadejde2017} & supertags CCG & intercalés (cible) & TODO & TODO (coût) \\
-\textcite{niehues2017} & catégories, entités nommées & multitâche & de$\to$en & TODO (gains) \\
+\textcite{sennrich2016} & lemme, catégorie, dépendance, morphologie & traits ajoutés au vecteur du mot (source) & de$\leftrightarrow$en, en$\to$ro & $+0{,}6$ à $+1{,}5$~BLEU (RNN, sans contrôle vide) \\
+\textcite{nadejde2017} & supertags CCG & intercalés (cible) & de$\to$en, ro$\to$en & $+0{,}9$ à $+1{,}2$~BLEU ; $+75$~\% temps d'entraînement (RNN) \\
+\textcite{niehues2017} & catégories, entités nommées & multitâche (encodeur partagé) & de$\to$en & jusqu'à $+1{,}5$~BLEU (RNN) \\
 \textcite{kondratyuk2019} & CCG, aléatoires, étiquette unique & multitâche, intercalé & de$\to$en & aléatoire $\approx$ CCG \\
-\textcite{pham2019} & dépendances, arbres linéaires & une tête d'attention & TODO & arbres linéaires $\approx$ dépendances \\
-\textcite{sanchezcartagena2020} & vide, catégorie, morphosyntaxe & devant chaque mot & huit paires & compare un contrôle vide \\
-\textcite{tapo2025} & aucune & réglage fin & fr--bambara & base de comparaison \\
+\textcite{pham2019} & dépendances, arbres linéaires & multitâche / attention & de$\to$cs, cs$\to$en & arbres linéaires $\approx$ dépendances (Transformer) \\
+\textcite{sanchezcartagena2020} & vide, catégorie, morphosyntaxe & devant chaque mot (source/cible) & huit paires (en$\leftrightarrow$cs, de, es, tr) & contrôle vide ; \texttt{TL DUM} nuit au Transformer \\
+\textcite{tapo2025} & aucune & réglage fin & fr--bambara & base de comparaison ($+11{,}4$~chrF++) \\
 Ce travail & onze classes grammaticales & intercalées (cible) & fr$\to$bambara & modèle pré-entraîné ; contrôles ; qualité ; durée ; blocs \\
 \bottomrule
 \end{tabular}
-\caption{Travaux comparés. Les cases TODO sont à remplir après lecture des articles.}
+\caption{Synthèse des principaux travaux comparés en traduction automatique enrichie d'informations linguistiques.}
 \label{tab:etat}
 \end{table}
 
@@ -105,8 +111,13 @@ Notre étude les reprend et les prolonge sur cinq points, qui distinguent son ca
   \item deux contrôles distincts : une étiquette constante et une étiquette arbitraire mais cohérente (hachage) ;
   \item une comparaison par blocs, qui tient compte de la variation entre sessions de calcul.
 \end{itemize}
-Ces points sont formulés au vu des articles lus ; ils seront revus après la lecture complète de chacun.
-% TODO : relire et corriger après lecture de Sánchez-Cartagena et al. (2020).
+Ces cinq points définissent le positionnement spécifique de notre étude par rapport aux travaux antérieurs,
+notamment \textcite{sanchezcartagena2020} qui entraînent leurs modèles de zéro, utilisent un unique
+étiqueteur automatique sans gradient de qualité et n'exécutent qu'un seul tirage en régime peu doté
+(note~9, p.~3943).
 
-\section*{Synthèse du chapitre}
-% TODO : une demi-page, à rédiger en dernier.
+\section{Synthèse du chapitre}
+Ajouter des informations linguistiques à la traduction neuronale a été essayé de deux façons : des traits ajoutés à l'entrée \parencite{sennrich2016} et des étiquettes que le modèle produit en les intercalant avec les mots de la
+cible \parencite{nadejde2017}. Les résultats sont inégaux, et des travaux ont montré que des étiquettes sans contenu (constantes ou aléatoires) peuvent produire des effets proches de ceux d'étiquettes réelles
+\parencite{kondratyuk2019,sanchezcartagena2020}. Ces études portent surtout sur des modèles entraînés de zéro et des langues bien dotées. Notre travail se situe à un autre point : un modèle multilingue préentraîné,
+une langue peu dotée, un gradient de qualité des étiquettes, le coût du format selon la durée d'entraînement et un protocole contrôlant la variation entre sessions.

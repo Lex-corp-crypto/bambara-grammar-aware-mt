@@ -1,0 +1,22 @@
+\chapter{Résultats par graine}
+\label{app:graines}
+
+Les tableaux suivants donnent le chrF++ sur \texttt{test\_in} pour chaque graine et chaque variante (500 phrases, format compact), avant le calcul des écarts de blocs. Ils permettent de vérifier
+les moyennes du chapitre~\ref{chap:resultats}.
+
+\begin{table}[ht]\centering\scriptsize
+\input{tableaux/graines_nllb_ep5_sess.tex}
+\caption{Campagne \texttt{sess} (graines 0 à 4, cinq époques, 10~\%).}
+\end{table}
+\begin{table}[ht]\centering\scriptsize
+\input{tableaux/graines_nllb_ep5_dose.tex}
+\caption{Campagne \texttt{dose} (graines 5 à 9, cinq époques, 10~\%).}
+\end{table}
+\begin{table}[ht]\centering\scriptsize
+\input{tableaux/graines_nllb_ep5_ctrl.tex}
+\caption{Campagne \texttt{ctrl} (graines 10 à 14, cinq époques, 10~\%).}
+\end{table}
+\begin{table}[ht]\centering\scriptsize
+\input{tableaux/graines_nllb_ep1_blocs.tex}
+\caption{Blocs à une époque (graines 0 à 4, 10~\%).}
+\end{table}

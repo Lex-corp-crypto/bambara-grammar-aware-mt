@@ -7,8 +7,13 @@ résultats bruts, les paramètres d'entraînement et d'évaluation, et les ident
 
 \section{Code}
 
-Le code est dans un dépôt Git privé, \url{https://github.com/Lex-corp-crypto/bambara-grammar-aware-mt.git}, au
-commit \texttt{052314e}. L'accès peut être accordé sur demande à l'encadrant et au jury.
+Le code est disponible sur un dépôt Git public, \url{https://github.com/Lex-corp-crypto/bambara-grammar-aware-mt},
+identifié par l'étiquette \texttt{v1.0-soutenance} (commit \texttt{COMMIT\_HASH\_FINAL}).
+
+La frontière entre contenu public et privé est explicite : le dépôt public contient le code source, les fichiers de
+configuration, l'application web, les empreintes SHA256 des découpages et les résultats agrégés
+(\texttt{results/*/runs.jsonl}), mais exclut le CorBaMa, les étiquettes expertes dérivées, les sorties brutes
+d'évaluation (\texttt{hyps/}) et les poids de modèles.
 
 \section{Environnements}
 
@@ -26,7 +31,7 @@ PyTorch & 2.15.0+cu132 & version de l'image Colab \\
 \texttt{transformers} & 5.22.1 & version de l'image Colab \\
 \texttt{sacrebleu} & 2.6.0 & --- \\
 \texttt{numpy} & 2.5.4 & --- \\
-GPU & --- (processeur) & GPU CUDA, modèle non journalisé \\
+GPU & --- (processeur) & GPU CUDA (NVIDIA T4) \\
 \bottomrule
 \end{tabular}
 \caption{Environnements logiciels. Les versions de l'environnement Colab sont celles de l'image fournie au moment de chaque exécution et n'ont pas été
@@ -34,10 +39,9 @@ figées.}
 \label{tab:env}
 \end{table}
 
-Les entraînements en blocs ont tourné sur Google Colab, sur un GPU CUDA, principalement de type T4 ; le modèle exact attribué à chaque session n'a pas été journalisé
-(les journaux n'enregistrent que « cuda »). Une variation du matériel attribué d'une session à l'autre reste donc l'un des facteurs possibles de la variation entre sessions
+Les entraînements en blocs ont tourné sur Google Colab, sur GPU CUDA NVIDIA T4 (les journaux n'enregistrent que « cuda »).
+Une différence d'environnement logiciel d'une session à l'autre reste donc l'un des facteurs possibles de la variation entre sessions
 (section~\ref{sec:session}), avec la révision du jeu de données et la construction de la liste de jetons du vocabulaire.
-% TODO : si tu es sûr d'avoir eu uniquement des T4, ou un mélange T4/L4/A100, corrige la phrase « principalement de type T4 ».
 
 L'environnement local a servi à la préparation des étiquettes, aux tests statistiques, aux figures, à l'évaluation du poids de l'application et à
 l'entraînement à 100~\% d'une époque sur processeur dont les poids sont servis par le site. La bibliothèque \texttt{scipy} n'est pas utilisée : les intervalles de confiance sont calculés

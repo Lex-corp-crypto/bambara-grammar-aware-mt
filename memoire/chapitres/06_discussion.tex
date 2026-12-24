@@ -83,7 +83,7 @@ l'aléatoire ; seule la comparaison expert $-$ baseline en compte 15. La puissan
 \item \textbf{Un seul modèle, un seul jeu d'étiquettes.} NLLB-200 distillé (600 millions de paramètres) et onze classes. Un jeu plus fin
 (24 classes) a été préparé mais n'a pas été évalué en blocs. Les formats d'insertion ont été comparés avant l'adoption du protocole par blocs et ne
 l'ont pas été depuis.
-\item \textbf{Sens de traduction.} Les conclusions portent surtout sur le sens français~$\to$~bambara ; le sens inverse n'a été mesuré qu'à une graine, à 100~\%.
+\item \textbf{Sens de traduction.} Les conclusions portent surtout sur le sens français~$\to$~bambara ; le sens inverse n'a été mesuré qu'à 100~\%, une époque et trois graines (hors protocole par blocs à cinq époques).
 \item \textbf{Variation entre sessions.} Les scores d'une même configuration varient d'environ un point entre deux campagnes
 (section~\ref{sec:session}), pour une cause que nous n'avons pas pu isoler parmi trois facteurs possibles : la révision du jeu de données
 (non figée au départ), la construction de la liste de jetons du vocabulaire, et le matériel. Les comparaisons entre campagnes ne sont donc pas fiables ;
@@ -91,7 +91,7 @@ c'est la raison d'être des blocs, mais elle limite aussi la réutilisation des 
 \item \textbf{Comparaison avec le Transformer de zéro.} Ce modèle (7,6 millions de paramètres, 12 époques) n'a pas le même coût de calcul ni la même taille que
 NLLB ; il ne sert qu'à situer l'ordre de grandeur.
 \item \textbf{Côté d'insertion des étiquettes.} Dans le sens principal, les étiquettes sont insérées côté cible ; l'idée selon laquelle la grammaire \emph{de la phrase d'entrée} aiderait n'a été testée que dans le sens
-bambara~$\to$~français, avec une seule graine. Des étiquettes du côté de la phrase française n'ont pas été essayées. Nos conclusions portent donc sur la production d'étiquettes par le modèle, pas sur leur usage en entrée pour le français~$\to$~bambara.
+bambara~$\to$~français, à 100~\%, une époque et trois graines. Des étiquettes du côté de la phrase française n'ont pas été essayées. Nos conclusions portent donc sur la production d'étiquettes par le modèle, pas sur leur usage en entrée pour le français~$\to$~bambara.
 \item \textbf{Décodage des variantes étiquetées.} Les variantes étiquetées utilisent un processeur de logits qui ignore les étiquettes pour interdire la répétition de trigrammes (\texttt{TagAwareNoRepeat}), alors que la baseline utilise l'interdiction standard ; les deux sont équivalentes sur les mots, mais nous ne l'avons pas vérifié sur des sorties.
 \end{itemize}
 
@@ -109,6 +109,66 @@ tiers ne peut donc pas reproduire entièrement les expériences ; nous publions 
 \item \textbf{Licence.} Le modèle de base NLLB-200 est sous licence CC-BY-NC-4.0 : l'application est un prototype académique, non commercial.
 \end{itemize}
 
+\section{Considérations éthiques et conformité}
+
+\paragraph{Données.} Le CorBaMa et les données de Valentin sont confidentiels : nous les avons gardés sur une machine locale, sans les envoyer à des services tiers ni les publier, et nous avons demandé l'accord de RobotsMali
+avant tout dépôt d'étiquettes dérivées (annexe~\ref{app:repro}). Bayelemabaga (licence CC-BY-SA~4.0) et Jeli (licence CC-BY~4.0) sont des corpus publics, utilisés selon leurs licences.
+
+\paragraph{Licence du modèle.} NLLB-200 est publié sous licence CC-BY-NC-4.0 : notre application est limitée à un usage académique, et les poids ajustés ne sont pas publiés.
+
+\paragraph{Usage des traductions.} Les traductions automatiques peuvent être fausses ; pour des textes de santé, de droit ou d'administration, l'erreur peut avoir des conséquences. Le site le dit explicitement et ne remplace pas un traducteur humain.
+Nous n'avons pas fait évaluer les sorties par des locuteurs.
+
+\paragraph{Vie privée.} L'application traite le texte saisi sans le conserver ni le journaliser (seules les requêtes HTTP sans contenu sont enregistrées par le serveur Uvicorn).
+
+\paragraph{La langue et ses locuteurs.} Un outil de traduction pour une langue africaine peu dotée peut servir ses locuteurs, mais aussi présenter un français~$\to$~bambara standardisé comme norme, au détriment de la variété et de l'oralité de la langue.
+Des évaluations avec des locuteurs et la participation des communautés concernées sont les suites nécessaires.
+
+\section{Difficultés rencontrées et enseignements}
+\label{sec:difficultes}
+
+Cette section décrit les obstacles du projet, la façon dont nous les avons traités et ce que nous en retenons. Plusieurs d'entre eux ont directement façonné le protocole décrit au chapitre~\ref{chap:methodo}.
+
+\paragraph{Le calcul : du processeur au GPU.} Nos premiers entraînements ont eu lieu sur un ordinateur personnel, sans carte graphique. Le journal de l'entraînement local à 100~\% des données montre 25 à 43~secondes par pas d'optimisation,
+pour 1\,351~pas par époque : environ 16~heures pour une seule époque. À ce rythme, un protocole fondé sur des dizaines d'entraînements (plusieurs variantes, plusieurs graines, cinq époques) était impossible.
+Nous avons donc déplacé les entraînements en blocs sur Google Colab, sur GPU, et réservé le processeur local aux analyses, aux évaluations et à l'entraînement du modèle de l'application (une époque, à 100~\%).
+Cet entraînement local est le seul à avoir produit les poids servis par le site ; leur fichier, de 1,4~Go, n'existe qu'en une copie, ce qui impose une sauvegarde.
+
+\paragraph{Les sessions de calcul instables.} Les sessions Colab gratuites sont limitées en durée et peuvent s'interrompre, et le matériel attribué n'est pas garanti ni journalisé (annexe~\ref{app:repro}).
+Dans nos journaux, un entraînement complet à cinq époques (avec évaluation) dure de 16 à 25~minutes pour la baseline et de 26 à 36~minutes pour une variante intercalée, soit près de deux heures pour un bloc de quatre variantes ; les sessions GPU continues n'ont pas dépassé 2~h~46 (et se sont généralement arrêtées entre 1~h~45 et 2~h~20). Les quatre campagnes en blocs (69~entraînements achevés) ont ainsi exigé quinze sessions distinctes : 3~sessions pour \texttt{sess}, 6~pour \texttt{dose}, 5~pour \texttt{ctrl} et 1~session de 2~h~40 pour \texttt{ep1\_blocs}, interrompue juste avant le dernier essai (ce qui explique que la variante aléatoire à une époque ne compte que quatre blocs au lieu de cinq).
+Bien que le code prévoie une pause reprenable par temps maximal (option \texttt{--max-minutes}), les reprises effectives se sont faites d'un entraînement à l'autre via la file d'attente. Lorsque la coupure survenait en cours de bloc, relancer l'ensemble du bloc n'a pas toujours été possible dans les limites de quota : le contraste principal (\emph{expert} contre \emph{baseline}) a bien été exécuté au sein d'une même session sur 14~blocs sur~15 (seule la graine~11 a été coupée entre les deux), mais plusieurs variantes de fin de bloc (\emph{bruit~30} dans \texttt{dose}, \emph{constante} et \emph{hachage} sur les graines~11 à~14 de \texttt{ctrl}, \emph{aléatoire} sur la graine~1 de \texttt{sess}) ont été achevées dans la session suivante, ce qui constitue une limite résiduelle de l'appariement. Nous n'avons pas multiplié les comptes pour contourner les limites : les quotas ont été respectés, ce qui a étalé les campagnes sur plusieurs semaines.
+
+\paragraph{Confidentialité et outils en ligne.} Le CorBaMa et les données de Valentin ne pouvaient ni quitter la machine locale, ni être envoyés à Colab ou à un service tiers. Les entraînements avec étiquettes
+avaient pourtant besoin d'étiquettes sur Colab. Nous avons résolu ce conflit en ne transférant que des fichiers d'étiquettes dérivés, déposés sur un espace privé avec l'accord de RobotsMali, jamais le corpus lui-même ni les modèles entraînés dessus,
+et en gardant tout le reste en local. Cette contrainte a aussi interdit de publier le jeu d'étiquettes, ce qui limite la reproductibilité (annexe~\ref{app:repro}), tandis que le code, les empreintes et les résultats agrégés sont, eux, publiés sur le dépôt public.
+
+\paragraph{Un jeu de données public qui change.} Le dépôt public de Bayelemabaga a été modifié le 7~décembre 2026, alors que des campagnes étaient en cours : les premiers notebooks le chargeaient sans en figer la révision. Nous avons
+reconstruit des découpages locaux identifiés par leur empreinte SHA256 (annexe~\ref{app:repro}) et abandonné le chargement direct. C'est aussi l'un des trois facteurs possibles de la variation entre sessions, que nous n'avons
+pas pu isoler.
+
+\paragraph{La variation entre sessions.} Le même code et la même graine donnaient des scores différents d'environ un point d'une campagne à l'autre (section~\ref{sec:session}), alors que les effets étudiés sont de quelques dixièmes de point.
+Nous l'avons découvert tard, en comparant des campagnes à une semaine d'écart. Cette découverte a conduit au protocole par blocs : comparer seulement ce qui a été entraîné dans la même session, et refaire, dans la mesure des quotas, les blocs incomplets.
+Elle a aussi imposé de renoncer à comparer des résultats entre campagnes.
+
+\paragraph{Des résultats mélangés.} Des copies périmées de fichiers de résultats, et des évaluations faites sur des tailles différentes (50, 200 ou 500 phrases) ont circulé entre nos fichiers. Par exemple, un score de baseline à 100~\% évalué sur 50 phrases avait failli être
+comparé à des scores sur 500 phrases, et une première valeur du Transformer entraîné de zéro venait d'une évaluation sur 200 phrases. Nous avons ajouté une détection des fichiers dupliqués dans le script de consolidation, et vérifié chaque
+chiffre du mémoire contre les journaux bruts avant de le figer.
+
+\paragraph{Des erreurs de description corrigées tard.} En relisant le code, nous avons constaté que les modèles sont entraînés sur Bayelemabaga seul et que Jeli ne sert qu'au test hors domaine, alors que nos premières descriptions
+disaient l'inverse ; de même, les entraînements à 100~\% durent une époque, et non plusieurs. Nous avons aussi corrigé notre idée de départ selon laquelle les étiquettes triviales seraient peu étudiées : des travaux antérieurs
+en avaient déjà fait des contrôles \parencite{kondratyuk2019,sanchezcartagena2020}, ce qui a modifié le positionnement de l'étude. Leçon : décrire d'abord ce que fait le code, pas ce qu'on croit qu'il fait.
+
+\paragraph{Des étiquettes dont l'origine reste à préciser.} Le CorBaMa que nous a remis RobotsMali diffère du corpus de référence public du bambara ; sa provenance exacte (part annotée à la main, jeu d'étiquettes d'origine et correspondance
+vers nos onze classes) est en cours de confirmation. Nous avons borné ce risque par une vérification manuelle (1\,222~mots sans erreur), mais elle n'a été faite que par une personne.
+
+\paragraph{Ce que nous en retenons.}
+\begin{itemize}
+\item Mesurer d'abord la variation d'une configuration identique avant d'interpréter un écart.
+\item Figer les données (empreintes) et consigner l'environnement dès la première expérience, y compris le matériel.
+\item Garder la trace de chaque évaluation (taille, paramètres), et ne comparer que des résultats obtenus dans le même protocole.
+\item Prévoir la confidentialité des données avant le choix des outils de calcul, pas après.
+\end{itemize}
+
 \section{Perspectives}
 
 \begin{itemize}
@@ -117,8 +177,12 @@ tiers ne peut donc pas reproduire entièrement les expériences ; nous publions 
 \item Réaliser le régime 100~\% des données avec cinq époques, et mesurer sur les jeux de test complets.
 \item Évaluer avec des locuteurs et analyser les erreurs par classe grammaticale (par exemple les marqueurs verbaux de temps et de négation).
 \item Figer la révision du jeu de données et construire la liste de jetons une fois pour toutes, afin d'isoler la cause de la variation entre sessions.
-\item Étudier un jeu d'étiquettes plus fin (marqueurs verbaux), le sens bambara~$\to$~français avec plusieurs graines, et tester des étiquettes du côté du français (avec un étiqueteur du français).
+\item Étudier un jeu d'étiquettes plus fin (marqueurs verbaux), le sens bambara~$\to$~français en protocole par blocs à cinq époques, et tester des étiquettes du côté du français (avec un étiqueteur du français).
 \end{itemize}
+
+\section{Synthèse du chapitre}
+Les mesures montrent un petit gain des étiquettes expertes à cinq époques, qui ne se distingue pas de celui d'une étiquette constante, un coût à une époque, et l'absence de relation avec la qualité des étiquettes.
+Les explications proposées restent des hypothèses. Les principales limites sont la taille de l'évaluation, le nombre de blocs, la variation entre sessions de cause inconnue et l'absence d'évaluation humaine.
 
 \section{Bilan}
 

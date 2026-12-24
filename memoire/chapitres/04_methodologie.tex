@@ -38,6 +38,21 @@ exactement réversible (le retrait des étiquettes restitue le texte brut caract
 (pronom, auxiliaire, verbe, nom, postposition, selon le codage \texttt{PRON=R}, \texttt{AUX=X}, \texttt{VERBE=V}, \texttt{NOM=N}, \texttt{POSTP=P}).
 Lors du décodage de la méthode intercalée, un processeur de logits dédié (\texttt{TagAwareNoRepeat}) applique le blocage des répétitions de trigrammes en ignorant les jetons d'étiquettes, afin que la répétition normale de catégories grammaticales ne pénalise pas la génération.
 
+\begin{table}[ht]\centering\small
+\begin{tabular}{ll}
+\toprule
+Format & Phrase \\
+\midrule
+sans étiquettes & \emph{N bɛ taa sugu la} \\
+compact & \texttt{N|R bɛ|X taa|V sugu|N la|P} \\
+préfixe & \texttt{R|N X|bɛ V|taa N|sugu P|la} \\
+espace & \texttt{N |R bɛ |X taa |V sugu |N la |P} \\
+\bottomrule
+\end{tabular}
+\caption{Les trois formats d'insertion, sur une phrase d'illustration.}
+\label{tab:formats-exemple}
+\end{table}
+
 Les étiquettes proviennent de plusieurs sources (chapitre~\ref{chap:donnees}) : expertes (CorBaMa), par règles, bruitées à 10, 30 et 50~\%, ainsi que trois contrôles sans information
 grammaticale : une étiquette \emph{constante} (la même pour tous les mots), une étiquette de \emph{hachage} (fonction du mot, donc cohérente mais arbitraire) et une étiquette \emph{aléatoire}.
 Nous avons aussi testé un apprentissage multitâche (\texttt{multitask}), où les textes restent inchangés et une tête auxiliaire prédit les étiquettes.
@@ -49,7 +64,28 @@ Les scores d'un même entraînement varient d'environ un point d'une session de 
 un code et une graine identiques (section~\ref{sec:session}) ; trois facteurs possibles, non séparables ici, sont la révision du jeu de données, la construction de la liste de jetons du vocabulaire et le
 matériel. Nous comparons donc les variantes seulement
 à l'intérieur d'un \emph{bloc} : une graine, toutes les variantes entraînées l'une après l'autre dans la
-même session. Si une session s'interrompt, les lignes de cette graine sont supprimées et le bloc entier est refait.
+même session. Si une session s'interrompt, les lignes de cette graine sont supprimées et le bloc entier est refait (figure~\ref{fig:blocs}).
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[font=\footnotesize, node distance=6mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=4pt, fill=gray!8},
+  var/.style={draw, rounded corners=2pt, align=center, minimum width=22mm, minimum height=7mm, fill=white},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (sub) {10~\%\ des données\\(graine $s$)};
+\node[var, right=7mm of sub, yshift=9mm] (v1) {baseline};
+\node[var, below=2mm of v1] (v2) {expertes};
+\node[var, below=2mm of v2] (v3) {constante};
+\node[var, below=2mm of v3] (v4) {hachage\ldots};
+\node[draw, dashed, rounded corners, fit=(v1)(v2)(v3)(v4), inner sep=3mm, label={[font=\scriptsize]above:même session de calcul}] (grp) {};
+\node[box, right=7mm of grp] (ev) {Évaluation\\chrF++};
+\node[box, right=6mm of ev] (diff) {Écarts\\du bloc};
+\draw[arr] (sub) -- (grp); \draw[arr] (grp) -- (ev); \draw[arr] (ev) -- (diff);
+\node[box, below=26mm of ev, xshift=14mm, fill=gray!20] (tt) {Moyenne des écarts sur $n$ blocs\\test $t$ apparié, IC à 95~\%};
+\draw[arr] (diff.south) -- (diff.south |- tt.north);
+\end{tikzpicture}
+\caption{Un bloc : une graine, toutes les variantes entraînées dans la même session ; les écarts de tous les blocs sont ensuite regroupés.}
+\label{fig:blocs}
+\end{figure}
 
 \subsection{Expériences}
 Le tableau~\ref{tab:plan} résume les expériences en blocs (toutes au format compact).
@@ -80,3 +116,9 @@ résultat est dit \emph{net} lorsque cet intervalle exclut zéro. Le rééchanti
 Limites : les graines ne font varier que le sous-ensemble d'entraînement et l'initialisation, pas
 l'échantillonnage des phrases de test ; l'incertitude due à ce dernier n'est donc pas comprise. Avec
 plus de quarante comparaisons, environ deux résultats « nets » sont attendus par hasard au seuil de 5~\%.
+
+%==============================================================
+\section{Synthèse du chapitre}
+Nous ajustons NLLB-200 distillé (373 millions de paramètres après réduction du vocabulaire) sur Bayelemabaga. Dans le sens français$\to$bambara, le modèle produit la phrase bambara avec ses étiquettes intercalées, qui sont
+retirées avant l'évaluation. Trois formats d'insertion sont comparés. Les variantes sont comparées par blocs (une graine, une session de calcul), les écarts sont testés par un test $t$ apparié et leur intervalle
+de confiance à 95~\% est rapporté ; l'incertitude due à l'échantillon de test n'est pas incluse.

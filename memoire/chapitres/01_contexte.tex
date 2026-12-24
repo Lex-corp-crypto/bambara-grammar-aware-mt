@@ -16,8 +16,13 @@ maternelle, et 57,8~\% le déclarent comme principale langue parlée
 bambara, estimée à 35,9~\% de la population \parencite[tableau~2.05]{instat2022} : une part
 importante des locuteurs l'emploie donc sans être bambara, ce qui confirme son rôle de langue
 de communication entre groupes.
-% TODO (source à trouver) : appartenance à la famille manding/mandé, variétés, orthographe officielle.
-% TODO (source à trouver) : le rôle des tons et leur absence dans l'orthographe courante.
+Le bambara appartient à la famille mandé (branche Niger-Congo) et fait partie du continuum
+dialectal manding d'Afrique de l'Ouest \parencite{dione2023,tapo2025}. Il s'écrit en alphabet
+latin officiel de 27~lettres (sans \emph{q}, \emph{v} ni \emph{x}, complété par des caractères
+additionnels comme \emph{ɛ}, \emph{ɔ}, \emph{ɲ} et \emph{ŋ}) \parencite{tapo2025}. C'est une
+langue tonale dont l'orthographe courante ne note pas les tons ; cette absence de notation tonale
+engendre une forte homonymie et conduit à un taux d'ambiguïté d'environ 70~\% lors de l'analyse
+morphologique automatique \parencite{maslinsky2014daba}.
 
 %==============================================================
 \section{Particularités grammaticales utiles à la traduction}
@@ -28,10 +33,10 @@ verbaux de temps, d'aspect et de négation du bambara : l'imperfectif (\emph{bè
 Ces particules, qui précèdent le verbe, ne se superposent pas aux temps du français : un même temps
 français peut correspondre à plusieurs marqueurs selon le sens, et inversement. Une traduction correcte
 suppose donc que le système choisisse le bon marqueur, ce qui motive l'idée d'une information
-grammaticale explicite.
-% TODO : vérifier chaque forme et ajouter ordre des mots, postpositions, pluriel, déterminants
-%        dans \textcite{dumestre2003} (indiquer les pages).
-% TODO : relier chaque point au phénomène du jeu de test ciblé.
+grammaticale explicite. Sur le plan syntaxique, le bambara suit un ordre canonique sujet--objet--verbe
+(SOV), utilise des postpositions plutôt que des prépositions et place les adjectifs après le nom, à
+l'inverse du français \parencite{dione2023,keita2026nsl}.
+% TODO (optionnel) : ajouter les numéros de pages de \textcite{dumestre2003} pour l'ordre des mots, les postpositions, le pluriel et les déterminants.
 
 %==============================================================
 \section{Ressources disponibles}
@@ -49,19 +54,18 @@ indique environ 691\,000~mots pour le français et 661\,000~pour le bambara, soi
 distinctes en français et 29\,382 en bambara, avec une longueur moyenne de 77,6~caractères par phrase
 française et de 61,7 par phrase bambara. Le découpage proposé est de 80/10/10~\% (37\,580 phrases
 d'entraînement, 4\,698 de validation et 4\,698 de test) ; la licence indiquée est CC-BY-SA~4.0.
-% TODO : relire la licence sur le dépôt à la date de citation (une autre source mentionne CC-BY-NC-SA 4.0).
 
 Ces chiffres sont ceux de la version 1.0.1 de la fiche. Le dépôt a été modifié le 7~décembre 2026
 (passage au format Parquet et nettoyage des découpages) : un téléchargement récent ne reproduit plus nos
-identifiants de phrases. Nous avons donc travaillé sur nos propres découpages, figés avant cette date et
-identifiés par leurs empreintes SHA256 (annexe~\ref{app:repro}), et non sur le découpage officiel.
-% TODO : expliquer au chapitre 3 comment nos découpages ont été construits à partir de Bayelemabaga.
+identifiants de phrases. Nous avons donc travaillé sur nos propres découpages, figés avant cette date, sans chevauchement et
+identifiés par leurs empreintes SHA256 (chapitre~\ref{chap:donnees} et annexe~\ref{app:repro}), et non sur le découpage officiel.
 
-\textcite{tapo2025} ont ajusté sept modèles de traduction sur ce corpus, dont quatre de type
-encodeur-décodeur, et les évaluent sur le jeu de test de Bayelemabaga et sur trois jeux hors domaine
-(dictionnaire, médical, actualités). Ils rapportent des gains allant jusqu'à 4,5~points de BLEU, 11,4 de
-chrF++ et 0,27 d'AfriCOMET, les modèles encodeur-décodeur donnant les meilleurs résultats.
-% TODO : vérifier ces chiffres et la liste des jeux hors domaine à la lecture de l'article (pages).
+\textcite{tapo2025} ajustent sept modèles de traduction sur ce corpus (quatre encodeur-décodeur :
+mBART, mT5, M2M-100 et NLLB-200 ; trois décodeur seul : Mistral-7B, Open-Llama-7B et Meta-Llama3-8B)
+et les évaluent sur le jeu de test de Bayelemabaga ainsi que sur trois jeux hors domaine
+(\emph{Dictionary}, \emph{Medical} et \emph{News}). Ils rapportent des gains allant jusqu'à
+4,5~points de BLEU, 11,4 de chrF++ et 0,27 d'AfriCOMET, les modèles encodeur-décodeur donnant les
+meilleurs résultats.
 
 \subsection{Jeli}
 Jeli-ASR est un jeu de données multilingue distribué par RobotsMali sur Hugging Face. Chaque exemple associe
@@ -89,7 +93,7 @@ Bayelemabaga par sa ponctuation réduite et sa normalisation.
 Nature & Texte parallèle français--bambara & Audio bambara, transcriptions et traductions françaises \\
 Taille & 46\,976~phrases (version~1.0.1) & 33\,643~échantillons, environ 32,5~h \\
 Origine & Corpus Bambara de Référence ; 231~sources \parencite{tapo2025} & Bambara-ASR et manifeste Jeli, révisés \\
-Licence & CC-BY-SA~4.0 (à revérifier) & CC-BY~4.0 \\
+Licence & CC-BY-SA~4.0 & CC-BY~4.0 \\
 Dans notre travail & Phrases du français et du bambara & Test hors domaine (oral) \\
 \bottomrule
 \end{tabular}
@@ -135,28 +139,29 @@ Adverbe & 10\,313 & 0,9 \\
 
 %==============================================================
 \section{Traduction automatique à faibles ressources}
-% TODO : définition de « faibles ressources » à citer dans \textcite{haddow2022} (pages à indiquer).
-Une langue est dite à faibles ressources lorsque les textes parallèles disponibles sont trop peu
-nombreux pour entraîner un système de traduction performant à partir de zéro \parencite{haddow2022}.
-Les approches actuelles reposent sur le Transformer \parencite{vaswani2017}, dont des modèles
-multilingues pré-entraînés sont ensuite ajustés sur la paire de langues visée.
+Une paire de langues est dite à faibles ressources lorsque les textes parallèles disponibles sont
+en quantité insuffisante pour entraîner un système de traduction performant à partir de zéro
+\parencite[pp.~673--674]{haddow2022}. Les approches actuelles reposent sur le Transformer
+\parencite{vaswani2017}, dont des modèles multilingues pré-entraînés sont ensuite ajustés sur la
+paire de langues visée.
 
-NLLB-200 \parencite{nllb2024} est un modèle de traduction couvrant 200~langues, dont le bambara.
-Nous utilisons sa version distillée de 600~millions de paramètres. Ce choix suit
-\textcite{tapo2025}, chez qui les modèles encodeur-décodeur, dont NLLB-200 distillé 600M, surpassent les
-modèles décodeur seul sur Bayelemabaga. Il répond aussi à une contrainte pratique : ce modèle s'ajuste
-avec les ressources de calcul dont nous disposons. Sa licence (CC-BY-NC-4.0) interdit l'usage
-commercial, ce qui limite la diffusion de nos modèles.
-% TODO : vérifier la couverture du bambara dans \textcite{nllb2024} (page).
+NLLB-200 \parencite{nllb2024} est un modèle de traduction couvrant 200~langues, dont le bambara
+(identifié par le code \texttt{bam\_Latn}). Nous utilisons sa version distillée de 600~millions de
+paramètres. Ce choix suit \textcite{tapo2025}, chez qui les modèles encodeur-décodeur, dont
+NLLB-200 distillé 600M, surpassent les modèles décodeur seul sur Bayelemabaga. Il répond aussi à
+une contrainte pratique : ce modèle s'ajuste avec les ressources de calcul dont nous disposons.
+Sa licence (CC-BY-NC-4.0) interdit l'usage commercial, ce qui limite la diffusion de nos modèles.
 
 %==============================================================
 \section{Évaluation}
-Nous évaluons avec chrF++ \parencite{popovic2017}, un score qui compare la traduction à une référence
-au moyen de $n$-grammes de caractères et de mots. Fondé sur les caractères, il est moins sensible que
-BLEU aux variations de forme d'un mot, ce qui convient à une langue à morphologie agglutinante.
-% TODO : vérifier cette justification dans Popović (2017) (pages) et ajouter une source sur le bambara
-%        (orthographe variable, ponctuation) ; c'est ici qu'il faut répondre à « pourquoi pas BLEU ».
-Le calcul est réalisé avec sacreBLEU, dont la signature rend le score reproductible \parencite{post2018}.
+Nous évaluons avec chrF++ \parencite[pp.~612--618]{popovic2017}, une $F$-mesure qui combine les
+$n$-grammes de caractères avec les unigrammes et bigrammes de mots ($\beta = 2$ par défaut), sans
+nécessiter de tokenisation préalable. Par rapport aux métriques fondées uniquement sur les mots
+comme BLEU, souvent trop sévères dès qu'une forme varie légèrement, chrF++ corrèle mieux avec les
+jugements humains \parencite[pp.~612--617]{popovic2017}. Cette robustesse au niveau des caractères
+est particulièrement adaptée au bambara, marqué par une standardisation écrite encore en cours et
+une variabilité orthographique importante \parencite{maslinsky2014daba,tapo2025}. Le calcul est
+réalisé avec sacreBLEU, dont la signature rend le score reproductible \parencite{post2018}.
 
 Les scores d'un même entraînement varient d'environ un point d'une session de calcul à l'autre. Nous
 comparons donc les variantes à l'intérieur de blocs (une graine, toutes les variantes dans la même
@@ -167,6 +172,8 @@ jeux d'évaluation ne sont pas indépendants : le jeu normalisé reprend les phr
 Le chapitre~\ref{chap:methodo} détaille ce protocole.
 
 %==============================================================
-\section*{Synthèse du chapitre}
-% TODO : une demi-page, à rédiger en dernier : bambara peu doté et à marqueurs verbaux ; deux corpus,
-%        des étiquettes expertes ; NLLB-200 distillé comme point de départ ; chrF++ et blocs ; d'où la question.
+\section{Synthèse du chapitre}
+Le bambara est la langue la plus parlée du Mali ; c'est une langue à tons, à l'ordre des mots rigide, dont une grande part du sens passe par de petits marqueurs placés avant le verbe.
+Les ressources pour l'entraîner sont modestes : Bayelemabaga fournit environ 47\,000 paires de phrases françaises et bambara, Jeli apporte un texte oral qui sert chez nous de test hors domaine, et le CorBaMa donne
+73\,918 phrases bambara étiquetées en classes grammaticales (1\,116\,469 mots). Pour une langue aussi peu dotée, un modèle multilingue préentraîné ajusté sur les données locales est le point de départ naturel, et la qualité se mesure avec le
+chrF++. Le chapitre suivant examine ce que la littérature dit de l'usage d'informations linguistiques en traduction automatique.

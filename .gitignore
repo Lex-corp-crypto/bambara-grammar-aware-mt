@@ -21,8 +21,16 @@ data/evaluation/*.csv
 *.ckpt
 *.zip
 
-# === Résultats d'expériences & poids ===
-results/
+# === Résultats d'expériences & poids (seuls les runs.jsonl agrégés et README sont publiés) ===
+results/*
+!results/README.md
+!results/*/
+results/*/*
+!results/*/runs.jsonl
+
+# === Documents personnels de travail ===
+plan PFE_H.docx
+reprise.log
 
 # === Webapp (React / Vite / Node) ===
 webapp/frontend/node_modules/
